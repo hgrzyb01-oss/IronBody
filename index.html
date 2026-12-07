@@ -1,0 +1,3461 @@
+```html
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#111318" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="IronBody – osobisty trener do ćwiczeń w warunkach domowych offline. Hantle do 20 kg, kettlebell 10 kg, masa ciała." />
+  <title>IronBody – Trening w domu</title>
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            graphite: {
+              950: '#0B0D11',
+              900: '#111318',
+              850: '#161920',
+              800: '#1A1D24',
+              700: '#242934',
+              600: '#323846',
+            },
+            neon: {
+              green: '#22C55E',
+              lime: '#39FF14',
+              orange: '#F97316',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #111318;
+      color: #F3F4F6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overscroll-behavior-y: contain;
+      overflow-x: hidden;
+    }
+    /* Custom scrollbar for sleek Android UI */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111318;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #323846;
+      border-radius: 9999px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* SVG Exercise Animations */
+    @keyframes animSquat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(18px); }
+    }
+    @keyframes animPress {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+    @keyframes animCurl {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-55deg); }
+    }
+    @keyframes animRow {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(-8px, -14px); }
+    }
+    @keyframes animSwing {
+      0%, 100% { transform: rotate(-18deg); }
+      50% { transform: rotate(22deg); }
+    }
+    @keyframes animPulseMuscle {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    .svg-squat { animation: animSquat 2.4s ease-in-out infinite; }
+    .svg-press { animation: animPress 2.2s ease-in-out infinite; }
+    .svg-curl { transform-origin: 55px 62px; animation: animCurl 2.1s ease-in-out infinite; }
+    .svg-row { animation: animRow 2.2s ease-in-out infinite; }
+    .svg-swing { transform-origin: 60px 45px; animation: animSwing 2s ease-in-out infinite; }
+    .svg-muscle { animation: animPulseMuscle 1.8s ease-in-out infinite; }
+
+    /* Safe area bottom padding for Android gesture bar */
+    .pb-safe-nav {
+      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    }
+    .bottom-nav-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  </style>
+</head>
+<body class="bg-graphite-900 text-gray-100 min-h-screen select-none">
+
+  <!-- ===================================================================== -->
+  <!-- TOP HEADER BAR                                                        -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-graphite-900/95 backdrop-blur-md border-b border-graphite-700/80 px-4 py-3">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-green to-emerald-600 flex items-center justify-center shadow-lg shadow-neon-green/20">
+          <svg class="w-6 h-6 text-graphite-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base font-extrabold tracking-tight text-white leading-none">IronBody</h1>
+            <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-neon-green/15 text-neon-green border border-neon-green/30">OFFLINE</span>
+          </div>
+          <p class="text-xs text-gray-400 mt-0.5">Trening w domu • Osobisty Trener</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="header-install-btn" onclick="PWAEngine.promptInstall()" class="hidden px-3 py-2 rounded-xl bg-neon-orange/15 border border-neon-orange/40 text-neon-orange text-xs font-bold active:scale-95 transition">
+          Zainstaluj PWA
+        </button>
+        <button onclick="App.navigate('warmup')" class="px-3 py-2 rounded-xl bg-graphite-800 border border-graphite-700 text-xs font-semibold text-gray-200 hover:border-neon-orange/50 active:scale-95 transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-neon-orange animate-pulse"></span>
+          <span>5 min</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT CONTAINER                                                -->
+  <!-- ===================================================================== -->
+  <main id="app-main" class="max-w-2xl mx-auto px-4 pt-4 pb-safe-nav space-y-5">
+    <!-- Dynamic Tab Views Render Here -->
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM NAVIGATION BAR (6 TABS - ANDROID THUMB FRIENDLY)               -->
+  <!-- ===================================================================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-graphite-950/95 backdrop-blur-lg border-t border-graphite-700/80 bottom-nav-safe">
+    <div class="max-w-2xl mx-auto grid grid-cols-6 h-16">
+      <button onclick="App.navigate('home')" data-nav="home" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 transition active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[10px] font-semibold">Start</span>
+      </button>
+      <button onclick="App.navigate('exercises')" data-nav="exercises" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 transition active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>
+        <span class="text-[10px] font-semibold">Ćwiczenia</span>
+      </button>
+      <button onclick="App.navigate('plans')" data-nav="plans" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 transition active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <span class="text-[10px] font-semibold">Plany</span>
+      </button>
+      <button onclick="App.navigate('warmup')" data-nav="warmup" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 transition active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/></svg>
+        <span class="text-[10px] font-semibold">Rozgrzewka</span>
+      </button>
+      <button onclick="App.navigate('progress')" data-nav="progress" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 transition active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span class="text-[10px] font-semibold">Postępy</span>
+      </button>
+      <button onclick="App.navigate('profile')" data-nav="profile" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 transition active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        <span class="text-[10px] font-semibold">Profil</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- EXERCISE DETAILS MODAL                                                -->
+  <!-- ===================================================================== -->
+  <div id="exercise-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-screen px-3 py-6 flex items-start justify-center">
+      <div id="exercise-modal-content" class="w-full max-w-xl bg-graphite-800 border border-graphite-700 rounded-3xl overflow-hidden shadow-2xl">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PLAN PREVIEW MODAL                                                    -->
+  <!-- ===================================================================== -->
+  <div id="plan-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-screen px-3 py-6 flex items-start justify-center">
+      <div id="plan-modal-content" class="w-full max-w-xl bg-graphite-800 border border-graphite-700 rounded-3xl overflow-hidden shadow-2xl">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FULLSCREEN ACTIVE WORKOUT PLAYER OVERLAY                              -->
+  <!-- ===================================================================== -->
+  <div id="workout-player" class="fixed inset-0 z-50 hidden bg-graphite-900 overflow-y-auto">
+    <div id="workout-player-content" class="max-w-xl mx-auto min-h-screen flex flex-col justify-between p-4 pb-8">
+      <!-- Populated dynamically by WorkoutEngine -->
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FULLSCREEN WARMUP PLAYER OVERLAY                                      -->
+  <!-- ===================================================================== -->
+  <div id="warmup-player" class="fixed inset-0 z-50 hidden bg-graphite-900 overflow-y-auto">
+    <div id="warmup-player-content" class="max-w-xl mx-auto min-h-screen flex flex-col justify-between p-4 pb-8">
+      <!-- Populated dynamically by WarmupEngine -->
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- NON-BLOCKING TOAST / CONFIRMATION MODAL (NO alert() / confirm())      -->
+  <!-- ===================================================================== -->
+  <div id="toast-container" class="fixed top-16 inset-x-4 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+  <div id="confirm-dialog" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-graphite-800 border border-graphite-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <h3 id="confirm-title" class="text-lg font-bold text-white">Potwierdzenie</h3>
+      <p id="confirm-message" class="text-sm text-gray-300 leading-relaxed"></p>
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button id="confirm-cancel-btn" class="min-h-[48px] rounded-xl bg-graphite-700 text-gray-200 font-semibold text-sm active:scale-95 transition">Anuluj</button>
+        <button id="confirm-ok-btn" class="min-h-[48px] rounded-xl bg-neon-orange text-graphite-950 font-bold text-sm active:scale-95 transition">Potwierdź</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC MODULES                                             -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * MODULE 1: STATE, STORAGE & SAFETY CONFIGURATION
+     * =========================================================================
+     */
+    const STORAGE_KEYS = {
+      PROFILE: 'ironbody_profile_v1',
+      HISTORY: 'ironbody_history_v1',
+      RECORDS: 'ironbody_records_v1',
+      ACTIVE_SESSION: 'ironbody_active_session_v1'
+    };
+
+    const DEFAULT_PROFILE = {
+      level: 'beginner', // beginner | intermediate | advanced
+      daysPerWeek: 3,
+      equipment: {
+        dumbbells: true, // hantle regulowane do 20 kg
+        kettlebell: true, // kettlebell 10 kg
+        bodyweight: true // masa własnego ciała
+      },
+      maxDumbbellKg: 20,
+      kettlebellKg: 10,
+      goal: 'hypertrophy', // hypertrophy (masa) | strength (siła) | conditioning (kondycja) | fatloss (redukcja)
+      sessionDuration: 40, // minuty: 15, 30, 40, 55
+      setsModifier: 0, // -1, 0, +1
+      repsModifier: 0, // -2, 0, +2
+      injuries: [], // ['shoulder', 'lower_back', 'knee', 'wrist', 'ankle']
+      returnAfterBreak: false // stopniowy powrót po przerwie (-20% objętości/ciężaru, przypomnienia bezpieczeństwa)
+    };
+
+    const INJURY_LABELS = {
+      shoulder: { name: 'Barki / stożek rotatorów', tip: 'Unikaj głębokiego wyciskania za głowę i gwałtownych szarpnięć. Kontroluj tor ruchu łokci.' },
+      lower_back: { name: 'Kręgosłup lędźwiowy', tip: 'Utrzymuj neutralny kręgosłup, napinaj brzuch (bracing), unikaj zaokrąglania pleców przy martwym ciągu i wiosłowaniu.' },
+      knee: { name: 'Kolana', tip: 'Prowadź kolana w linii palców stóp, kontroluj fazę opuszczania, skróć zakres ruchu przy dyskomforcie.' },
+      wrist: { name: 'Nadgarstki', tip: 'Utrzymuj neutralne nadgarstki, przy pompkach lub renegade row oprzyj dłonie na uchwytach hantli.' },
+      ankle: { name: 'Staw skokowy / Achilles', tip: 'Unikaj dynamicznych podskoków, wykonuj kontrolowane wspięcia i stabilne wykroki.' }
+    };
+
+    const LEVEL_META = {
+      beginner: { label: 'Początkujący', badge: 'bg-neon-green/15 text-neon-green border-neon-green/30', desc: 'Nauka techniki, mniejsze obciążenie, pełna kontrola.' },
+      intermediate: { label: 'Średniozaawansowany', badge: 'bg-neon-orange/15 text-neon-orange border-neon-orange/30', desc: 'Większy ciężar, wyższa objętość, trudniejsze warianty.' },
+      advanced: { label: 'Zaawansowany', badge: 'bg-red-500/15 text-red-400 border-red-500/30', desc: 'Zaawansowana technika, tempo, maksymalna kontrola i intensywność.' }
+    };
+
+    const GOAL_META = {
+      hypertrophy: { label: 'Masa mięśniowa', restSec: 75, desc: '8–12 powtórzeń, kontrolowane tempo ekscentryczne.' },
+      strength: { label: 'Siła funkcjonalna', restSec: 110, desc: '5–8 powtórzeń, większy ciężar w ramach dostępnego sprzętu.' },
+      conditioning: { label: 'Kondycja i wytrzymałość', restSec: 45, desc: '12–16 powtórzeń, krótsze przerwy, płynne przejścia.' },
+      fatloss: { label: 'Redukcja tkanki tłuszczowej', restSec: 50, desc: '12–15 powtórzeń, wysoki wydatek energetyczny i gęstość pracy.' }
+    };
+
+    const State = {
+      currentTab: 'home',
+      exerciseCategoryFilter: 'ALL',
+      exerciseLevelFilter: 'PROFILE', // PROFILE | beginner | intermediate | advanced
+      exerciseSearch: '',
+      profile: null,
+      history: [],
+      records: {}, // { exerciseId: { maxWeight: number, maxReps: number, lastWeight: number, date: string } }
+
+      init() {
+        try {
+          const savedProfile = localStorage.getItem(STORAGE_KEYS.PROFILE);
+          this.profile = savedProfile ? { ...DEFAULT_PROFILE, ...JSON.parse(savedProfile) } : { ...DEFAULT_PROFILE };
+          this.history = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
+          this.records = JSON.parse(localStorage.getItem(STORAGE_KEYS.RECORDS) || '{}');
+        } catch (e) {
+          this.profile = { ...DEFAULT_PROFILE };
+          this.history = [];
+          this.records = {};
+        }
+      },
+
+      saveProfile() {
+        localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(this.profile));
+      },
+
+      saveHistory() {
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(this.history));
+      },
+
+      saveRecords() {
+        localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(this.records));
+      }
+    };
+
+    /**
+     * =========================================================================
+     * MODULE 2: SVG ANIMATED EXERCISE ILLUSTRATION GENERATOR
+     * =========================================================================
+     */
+    const IllustrationEngine = {
+      renderSVG(animType, primaryMuscleLabel) {
+        const themes = {
+          squat: {
+            accent: '#22C55E',
+            body: `
+              <g class="svg-squat">
+                <circle cx="60" cy="24" r="9" fill="#E5E7EB"/>
+                <rect x="52" y="36" width="16" height="28" rx="7" fill="#374151" stroke="#22C55E" stroke-width="2"/>
+                <rect x="34" y="42" width="14" height="8" rx="3" fill="#22C55E"/>
+                <rect x="72" y="42" width="14" height="8" rx="3" fill="#22C55E"/>
+                <path d="M54 64 L44 86 L46 106" stroke="#22C55E" stroke-width="7" stroke-linecap="round" class="svg-muscle"/>
+                <path d="M66 64 L76 86 L74 106" stroke="#22C55E" stroke-width="7" stroke-linecap="round" class="svg-muscle"/>
+              </g>
+              <line x1="25" y1="110" x2="95" y2="110" stroke="#4B5563" stroke-width="3" stroke-linecap="round"/>
+            `
+          },
+          press: {
+            accent: '#F97316',
+            body: `
+              <circle cx="60" cy="34" r="9" fill="#E5E7EB"/>
+              <rect x="50" y="46" width="20" height="36" rx="8" fill="#374151" stroke="#F97316" stroke-width="2"/>
+              <path d="M52 82 L50 108 M68 82 L70 108" stroke="#6B7280" stroke-width="6" stroke-linecap="round"/>
+              <g class="svg-press">
+                <path d="M48 52 L34 32 M72 52 L86 32" stroke="#F97316" stroke-width="6" stroke-linecap="round" class="svg-muscle"/>
+                <rect x="24" y="25" width="20" height="7" rx="3" fill="#22C55E"/>
+                <rect x="76" y="25" width="20" height="7" rx="3" fill="#22C55E"/>
+              </g>
+            `
+          },
+          curl: {
+            accent: '#22C55E',
+            body: `
+              <circle cx="60" cy="24" r="9" fill="#E5E7EB"/>
+              <rect x="50" y="36" width="20" height="38" rx="8" fill="#374151" stroke="#4B5563" stroke-width="2"/>
+              <path d="M53 74 L51 108 M67 74 L69 108" stroke="#6B7280" stroke-width="6" stroke-linecap="round"/>
+              <path d="M55 42 L55 62" stroke="#22C55E" stroke-width="7" stroke-linecap="round" class="svg-muscle"/>
+              <g class="svg-curl">
+                <path d="M55 62 L82 62" stroke="#22C55E" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="85" cy="62" r="6" fill="#F97316"/>
+              </g>
+            `
+          },
+          row: {
+            accent: '#F97316',
+            body: `
+              <circle cx="84" cy="40" r="8" fill="#E5E7EB"/>
+              <path d="M40 62 L76 46" stroke="#F97316" stroke-width="12" stroke-linecap="round" class="svg-muscle"/>
+              <path d="M40 66 L36 106 M52 64 L56 106" stroke="#6B7280" stroke-width="6" stroke-linecap="round"/>
+              <g class="svg-row">
+                <path d="M66 52 L64 84" stroke="#22C55E" stroke-width="6" stroke-linecap="round"/>
+                <rect x="54" y="82" width="20" height="8" rx="3" fill="#22C55E"/>
+              </g>
+            `
+          },
+          core: {
+            accent: '#22C55E',
+            body: `
+              <line x1="16" y1="92" x2="104" y2="92" stroke="#4B5563" stroke-width="3" stroke-linecap="round"/>
+              <g class="svg-squat">
+                <circle cx="92" cy="66" r="8" fill="#E5E7EB"/>
+                <path d="M26 84 L82 70" stroke="#22C55E" stroke-width="10" stroke-linecap="round" class="svg-muscle"/>
+                <path d="M80 72 L82 90" stroke="#F97316" stroke-width="6" stroke-linecap="round"/>
+                <path d="M26 84 L22 90" stroke="#6B7280" stroke-width="6" stroke-linecap="round"/>
+              </g>
+            `
+          },
+          swing: {
+            accent: '#F97316',
+            body: `
+              <circle cx="60" cy="24" r="9" fill="#E5E7EB"/>
+              <rect x="51" y="35" width="18" height="32" rx="7" fill="#374151" stroke="#22C55E" stroke-width="2"/>
+              <path d="M52 67 L46 106 M68 67 L74 106" stroke="#6B7280" stroke-width="6" stroke-linecap="round"/>
+              <g class="svg-swing">
+                <path d="M60 45 L60 80" stroke="#F97316" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="60" cy="86" r="8" fill="#F97316" class="svg-muscle"/>
+              </g>
+            `
+          }
+        };
+
+        const chosen = themes[animType] || themes.squat;
+        return `
+          <div class="relative w-full h-36 bg-graphite-950/90 rounded-2xl border border-graphite-700/80 flex items-center justify-between px-4 overflow-hidden">
+            <div class="z-10 space-y-1.5 max-w-[55%]">
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-graphite-800 text-neon-green border border-neon-green/30">
+                Wizualizacja ruchu
+              </span>
+              <p class="text-xs font-semibold text-gray-200 leading-snug">${primaryMuscleLabel}</p>
+              <p class="text-[11px] text-gray-400">Kontrolowana faza ruchu • Bez szarpnięć</p>
+            </div>
+            <svg viewBox="0 0 120 120" class="w-28 h-28 shrink-0">
+              <defs>
+                <radialGradient id="glow-${animType}" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="${chosen.accent}" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="${chosen.accent}" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="60" cy="60" r="52" fill="url(#glow-${animType})"/>
+              ${chosen.body}
+            </svg>
+          </div>
+        `;
+      }
+    };
+
+    /**
+     * =========================================================================
+     * MODULE 3: COMPLETE EXERCISE LIBRARY (35 EXERCISES, 7 PER CATEGORY)
+     * =========================================================================
+     */
+    const EXERCISE_CATEGORIES = {
+      NOGI: { id: 'NOGI', label: 'Nogi', color: 'text-neon-green' },
+      RAMIONA: { id: 'RAMIONA', label: 'Ramiona', color: 'text-neon-orange' },
+      BARKI: { id: 'BARKI', label: 'Barki', color: 'text-sky-400' },
+      BRZUCH: { id: 'BRZUCH', label: 'Brzuch', color: 'text-emerald-400' },
+      PLECY: { id: 'PLECY', label: 'Plecy', color: 'text-amber-400' }
+    };
+
+    const EXERCISES_DB = [
+      // ==================== 1. NOGI (7 ćwiczeń) ====================
+      {
+        id: 'legs_db_squat',
+        name: 'Przysiady z hantlami',
+        category: 'NOGI',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Hantle (do 20 kg)',
+        animType: 'squat',
+        musclesPrimary: 'Mięśnie czworogłowe uda, pośladkowe wielkie',
+        musclesSecondary: 'Dwugłowe uda, przywodziciele, mięśnie głębokie brzucha',
+        contraindications: ['knee', 'lower_back'],
+        safetyNote: 'Utrzymuj kolana w linii palców stóp i nie odrywaj pięt od podłoża. Nie pogłębiaj przysiadu kosztem podwinięcia miednicy.',
+        breathing: 'Wdech przed zejściem w dół (napięcie brzucha), wydech w górnej fazie prostowania nóg.',
+        mistakes: ['Schodzenie kolan do środka (koślawienie)', 'Pochylanie tułowia mocno do przodu', 'Odrywanie pięt od podłogi'],
+        steps: [
+          'Stań ze stopami na szerokość barków, palce skieruj lekko na zewnątrz (ok. 15°).',
+          'Trzymaj hantle wzdłuż tułowia lub na barkach z łokciami skierowanymi w dół.',
+          'Zainicjuj ruch cofnięciem bioder i jednoczesnym ugięciem kolan.',
+          'Zejdź do momentu, gdy uda będą równolegle do podłogi, zachowując proste plecy.',
+          'Wróć płynnie do pozycji wyjściowej, dociskając całą stopę do podłoża.'
+        ],
+        variants: {
+          beginner: { name: 'Przysiad z lekkimi hantlami do krzesła/półprzysiad', sets: 3, reps: 10, weightKg: 4, note: 'Skup się na równym torze kolan i stabilnych piętach.' },
+          intermediate: { name: 'Pełny przysiad z hantlami wzdłuż tułowia', sets: 4, reps: 12, weightKg: 10, note: '2 sekundy opuszczania, 1 sekunda pauzy na dole.' },
+          advanced: { name: 'Przysiad z hantlami na barkach (Front Rack) z pauzą', sets: 4, reps: 12, weightKg: 16, note: '2 sekundy pauzy w dolnej pozycji, pełna kontrola korpusu.' }
+        }
+      },
+      {
+        id: 'legs_kb_goblet',
+        name: 'Goblet squat z kettlebell',
+        category: 'NOGI',
+        equipment: 'kettlebell',
+        equipmentLabel: 'Kettlebell 10 kg',
+        animType: 'squat',
+        musclesPrimary: 'Mięśnie czworogłowe uda, pośladki',
+        musclesSecondary: 'Mięśnie brzucha, prostowniki grzbietu, przywodziciele',
+        contraindications: ['knee', 'wrist'],
+        safetyNote: 'Trzymaj kettlebell blisko klatki piersiowej, aby odciążyć odcinek lędźwiowy.',
+        breathing: 'Głęboki wdech w górze, stabilny brzuch w dole, wydech podczas wstawania.',
+        mistakes: ['Odsuwanie odważnika od klatki piersiowej', 'Zaokrąglanie górnej części pleców', 'Zbyt wąskie ustawienie stóp'],
+        steps: [
+          'Chwyć kettlebell oburącz za rogi rączki i przyciśnij go do mostka.',
+          'Ustaw stopy nieco szerzej niż barki, palce lekko na zewnątrz.',
+          'Opuść biodra między kolana, prowadząc łokcie po wewnętrznej stronie ud.',
+          'Utrzymuj klatkę piersiową dumnie uniesioną.',
+          'Wypchnij ciało w górę przez pięty i śródstopie.'
+        ],
+        variants: {
+          beginner: { name: 'Goblet squat z odważnikiem (płytszy zakres)', sets: 3, reps: 10, weightKg: 10, note: 'Wykorzystaj kettlebell jako przeciwwagę dla pionowego tułowia.' },
+          intermediate: { name: 'Głęboki Goblet squat z kettlebell 10 kg', sets: 4, reps: 12, weightKg: 10, note: 'Rozpychaj lekko kolana łokciami w dolnej pozycji.' },
+          advanced: { name: 'Goblet squat 1 i 1/2 powtórzenia (kettlebell 10 kg)', sets: 4, reps: 10, weightKg: 10, note: 'Zejdź na dół, unieś się do połowy, wróć na dół i dopiero wstań.' }
+        }
+      },
+      {
+        id: 'legs_lunges',
+        name: 'Wykroki',
+        category: 'NOGI',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Hantle lub masa ciała',
+        animType: 'squat',
+        musclesPrimary: 'Mięśnie czworogłowe uda, pośladkowe',
+        musclesSecondary: 'Mięśnie dwugłowe uda, łydki, stabilizatory miednicy',
+        contraindications: ['knee', 'ankle'],
+        safetyNote: 'Nie uderzaj tylnym kolanem o podłogę. Zachowaj rozstaw stóp na szerokość bioder (nie w jednej linii).',
+        breathing: 'Wdech podczas wykroku i obniżania ciała, wydech przy powrocie do pozycji stojącej.',
+        mistakes: ['Stawianie stóp w jednej linii (utrata równowagi)', 'Przeciążanie przedniego kolana poprzez odrywanie pięty', 'Garbienie się'],
+        steps: [
+          'Stań prosto ze stopami na szerokość bioder, hantle trzymaj wzdłuż ciała.',
+          'Zrób kontrolowany krok w przód lub w tył.',
+          'Ugnij oba kolana do kąta zbliżonego do 90°, zatrzymując tylne kolano 2–3 cm nad podłogą.',
+          'Odepchnij się mocno przednią nogą (przez śródstopie i piętę) wracając do startu.'
+        ],
+        variants: {
+          beginner: { name: 'Wykroki w tył z masą własnego ciała', sets: 3, reps: 10, weightKg: 0, note: 'Zakroki są łagodniejsze dla stawów kolanowych (powtórzenia na nogę).' },
+          intermediate: { name: 'Wykroki z hantlami w miejscu (Split Squat)', sets: 3, reps: 10, weightKg: 8, note: '10 powtórzeń na każdą nogę z pełną kontrolą równowagi.' },
+          advanced: { name: 'Wykroki chodzone / naprzemienne z hantlami', sets: 4, reps: 12, weightKg: 12, note: '12 powtórzeń na nogę, bez zatrzymywania w górze.' }
+        }
+      },
+      {
+        id: 'legs_bulgarian',
+        name: 'Przysiady bułgarskie',
+        category: 'NOGI',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Hantle + podwyższenie',
+        animType: 'squat',
+        musclesPrimary: 'Pośladkowe wielkie, czworogłowe uda',
+        musclesSecondary: 'Dwugłowe uda, przywodziciele, mięśnie core',
+        contraindications: ['knee', 'ankle', 'lower_back'],
+        safetyNote: 'Podwyższenie (kanapa, krzesło) powinno sięgać maksymalnie do wysokości kolana.',
+        breathing: 'Wdech przy opuszczaniu bioder w dół, wydech podczas wypychania się w górę.',
+        mistakes: ['Zbyt bliskie ustawienie stopy wykrocznej względem kanapy', 'Przenoszenie ciężaru na tylną nogę', 'Zapadanie się kolana do wewnątrz'],
+        steps: [
+          'Stań około 60–80 cm przed stabilną kanapą lub ławką.',
+          'Oprzyj grzbiet jednej stopy na podwyższeniu za sobą.',
+          'Lekko pochyl tułów (ok. 15°) dla lepszej pracy pośladków.',
+          'Opuść biodra pionowo w dół, aż przednie udo będzie równoległe do ziemi.',
+          'Wróć w górę, pracując głównie nogą wykroczną.'
+        ],
+        variants: {
+          beginner: { name: 'Przysiad bułgarski z masą ciała (przy ścianie dla równowagi)', sets: 3, reps: 8, weightKg: 0, note: '8 powtórzeń na nogę, opanuj stabilizację miednicy.' },
+          intermediate: { name: 'Przysiad bułgarski z hantlami', sets: 3, reps: 10, weightKg: 8, note: '10 powtórzeń na nogę, tempo opuszczania 3 sekundy.' },
+          advanced: { name: 'Przysiad bułgarski z ciężkimi hantlami + pauza', sets: 4, reps: 10, weightKg: 14, note: '10 powtórzeń na nogę z 1-sekundowym zatrzymaniem na dole.' }
+        }
+      },
+      {
+        id: 'legs_rdl',
+        name: 'Martwy ciąg rumuński',
+        category: 'NOGI',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Hantle lub Kettlebell',
+        animType: 'row',
+        musclesPrimary: 'Mięśnie dwugłowe uda, pośladkowe wielkie',
+        musclesSecondary: 'Prostowniki grzbietu, mięśnie brzucha, przedramiona',
+        contraindications: ['lower_back'],
+        safetyNote: 'Zakończ ruch opuszczania w momencie maksymalnego rozciągnięcia tyłu uda – nie schodź niżej kosztem zaokrąglenia lędźwi.',
+        breathing: 'Wdech u góry i napięcie brzucha, wydech przy prostowaniu bioder do pionu.',
+        mistakes: ['Zaokrąglanie dolnego odcinka pleców', 'Przeprost kolan (sztywne nogi) zamiast lekkiego ugięcia', 'Odsuwanie hantli daleko od ud'],
+        steps: [
+          'Stań ze stopami na szerokość bioder, kolana delikatnie ugięte (ok. 15°).',
+          'Trzymaj hantle blisko przedniej powierzchni ud, ściągnij łopatki.',
+          'Wypychaj biodra mocno w tył (ruch zawiasowy – hip hinge), pochylając prosty tułów.',
+          'Prowadź hantle tuż przy nogach do połowy piszczeli.',
+          'Napnij pośladki i wróć do pełnego wyprostu bioder bez przeprostu w lędźwiach.'
+        ],
+        variants: {
+          beginner: { name: 'Rumuński martwy ciąg z kettlebell 10 kg', sets: 3, reps: 10, weightKg: 10, note: 'Naucz się czystego ruchu zawiasowego bioder.' },
+          intermediate: { name: 'Rumuński martwy ciąg z hantlami', sets: 4, reps: 12, weightKg: 12, note: 'Powolna faza opuszczania (3 sekundy) i mocne spięcie pośladków.' },
+          advanced: { name: 'Rumuński martwy ciąg jednonóż (B-stance / Single Leg)', sets: 4, reps: 10, weightKg: 16, note: '10 powtórzeń na nogę dla maksymalnego bodźca tyłu uda.' }
+        }
+      },
+      {
+        id: 'legs_calf_raise',
+        name: 'Wspięcia na palce',
+        category: 'NOGI',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Hantle / KB / Masa ciała',
+        animType: 'press',
+        musclesPrimary: 'Mięsień brzuchaty łydki, płaszczkowaty',
+        musclesSecondary: 'Mięśnie stabilizujące stopę i staw skokowy',
+        contraindications: ['ankle'],
+        safetyNote: 'Wykonuj ruch płynnie bez odbijania się ze ścięgna Achillesa.',
+        breathing: 'Wydech przy wspięciu na palce, wdech przy powolnym opuszczaniu pięt.',
+        mistakes: ['Zbyt szybkie „sprężynowanie” bez pauzy u góry', 'Uciekanie ciężaru na zewnętrzną krawędź stopy'],
+        steps: [
+          'Stań stabilnie na podłodze lub krawędzi niskiego stopnia.',
+          'Trzymaj hantle wzdłuż ciała lub oprzyj dłoń o ścianę dla równowagi.',
+          'Wespij się jak najwyżej na palce, zatrzymując ruch na 1–2 sekundy.',
+          'Opuść pięty powoli przez 2–3 sekundy.'
+        ],
+        variants: {
+          beginner: { name: 'Wspięcia na palce obunóż z masą ciała', sets: 3, reps: 15, weightKg: 0, note: 'Pełne zatrzymanie w górnym punkcie przez 2 sekundy.' },
+          intermediate: { name: 'Wspięcia na palce z hantlami', sets: 4, reps: 15, weightKg: 12, note: 'Kontroluj nacisk przez paluch stopy.' },
+          advanced: { name: 'Wspięcia na palce jednonóż z hantlem', sets: 4, reps: 12, weightKg: 10, note: '12 powtórzeń na każdą nogę z pełnym rozciągnięciem.' }
+        }
+      },
+      {
+        id: 'legs_sumo_squat',
+        name: 'Przysiad sumo',
+        category: 'NOGI',
+        equipment: 'kettlebell',
+        equipmentLabel: 'Kettlebell 10 kg lub Hantel',
+        animType: 'squat',
+        musclesPrimary: 'Przywodziciele uda, mięśnie pośladkowe, czworogłowe',
+        musclesSecondary: 'Dwugłowe uda, mięśnie głębokie brzucha',
+        contraindications: ['knee', 'lower_back'],
+        safetyNote: 'Ustaw stopy tylko tak szeroko, aby kolana bez trudu podążały dokładnie w kierunku palców stóp.',
+        breathing: 'Wdech w drodze w dół, wydech podczas prostowania bioder.',
+        mistakes: ['Zbyt szeroki rozkrok powodujący zapadanie kolan do środka', 'Pochylanie tułowia w przód'],
+        steps: [
+          'Stań w szerokim rozkroku, skieruj palce stóp pod kątem 35–45° na zewnątrz.',
+          'Chwyć kettlebell 10 kg lub ciężki hantel pionowo oburącz między nogami.',
+          'Utrzymując pionowy tułów, opuść biodra prosto w dół.',
+          'Wróć do wyprostu, ściskając mięśnie pośladkowe oraz wewnętrzną stronę ud.'
+        ],
+        variants: {
+          beginner: { name: 'Przysiad sumo z masą ciała lub lekkim hantlem', sets: 3, reps: 12, weightKg: 6, note: 'Zadbaj o otwarcie bioder i pionowe plecy.' },
+          intermediate: { name: 'Przysiad sumo z kettlebell 10 kg', sets: 4, reps: 14, weightKg: 10, note: 'Zatrzymaj ruch na 1 sekundę w najniższym punkcie.' },
+          advanced: { name: 'Przysiad sumo z ciężkim hantlem (16–20 kg) + pulsowanie', sets: 4, reps: 15, weightKg: 18, note: 'Pełny zakres + kontrola tempa 3-1-1.' }
+        }
+      },
+
+      // ==================== 2. RAMIONA (7 ćwiczeń) ====================
+      {
+        id: 'arms_bicep_curl',
+        name: 'Uginanie przedramion z hantlami (biceps)',
+        category: 'RAMIONA',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Hantle (do 20 kg)',
+        animType: 'curl',
+        musclesPrimary: 'Mięsień dwugłowy ramienia (biceps)',
+        musclesSecondary: 'Mięsień ramienny, ramienno-promieniowy, zginacze przedramion',
+        contraindications: ['wrist'],
+        safetyNote: 'Nie kołysz tułowiem, aby zarzucić ciężar. Łokcie pozostają stabilnie przy tułowiu.',
+        breathing: 'Wydech podczas unoszenia hantli, wdech podczas kontrolowanego opuszczania.',
+        mistakes: ['Bujanie tułowiem i wypychanie bioder', 'Wysuwanie łokci mocno do przodu', 'Zbyt szybkie opuszczanie ciężaru'],
+        steps: [
+          'Stań prosto z hantlami w dłoniach skierowanych przodem (podchwyt).',
+          'Przyklej łokcie do boków tułowia i napnij brzuch.',
+          'Ugnij przedramiona, unosząc hantle do wysokości barków bez ruchu łokci.',
+          'Opuszczaj ciężar powoli przez 2–3 sekundy do niemal pełnego wyprostu.'
+        ],
+        variants: {
+          beginner: { name: 'Naprzemienne uginanie przedramion z lekkimi hantlami', sets: 3, reps: 10, weightKg: 4, note: '10 powtórzeń na rękę, pełna izolacja bicepsa.' },
+          intermediate: { name: 'Jednoczesne uginanie przedramion z supinacją', sets: 3, reps: 12, weightKg: 8, note: 'Obracaj mały palec w górę w szczytowej fazie ruchu.' },
+          advanced: { name: 'Uginanie przedramion z hantlami w tempie 3-1-1', sets: 4, reps: 12, weightKg: 12, note: '3 sekundy opuszczania, brak bujania tułowiem.' }
+        }
+      },
+      {
+        id: 'arms_hammer_curl',
+        name: 'Młotkowe uginanie ramion',
+        category: 'RAMIONA',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Hantle (do 20 kg)',
+        animType: 'curl',
+        musclesPrimary: 'Mięsień ramienny, ramienno-promieniowy (przedramię)',
+        musclesSecondary: 'Mięsień dwugłowy ramienia (głowa długa)',
+        contraindications: ['wrist'],
+        safetyNote: 'Chwyt neutralny (kciuki skierowane do przodu) jest bardzo bezpieczny dla nadgarstków i łokci.',
+        breathing: 'Wydech przy uginaniu ramion w górę, wdech przy opuszczaniu.',
+        mistakes: ['Skręcanie nadgarstków do środka', 'Skracanie zakresu ruchu w dolnej fazie'],
+        steps: [
+          'Chwyć hantle chwytem neutralnym (dłonie skierowane do siebie, kciuki w przód).',
+          'Utrzymuj łokcie nieruchomo przy tułowiu.',
+          'Unieś hantle w kierunku barków, zachowując neutralne ustawienie nadgarstków.',
+          'Wróć płynnie do pozycji wyjściowej.'
+        ],
+        variants: {
+          beginner: { name: 'Młotkowe uginanie naprzemienne', sets: 3, reps: 10, weightKg: 5, note: '10 powtórzeń na rękę, stabilna sylwetka.' },
+          intermediate: { name: 'Młotkowe uginanie oburącz', sets: 3, reps: 12, weightKg: 10, note: 'Mocne spięcie w górnym punkcie ruchu.' },
+          advanced: { name: 'Młotkowe uginanie ciężkimi hantlami z pauzą w połowie', sets: 4, reps: 12, weightKg: 14, note: 'Zatrzymaj ruch na 1 sekundę przy kącie 90°.' }
+        }
+      },
+      {
+        id: 'arms_concentration_curl',
+        name: 'Uginanie koncentracyjne',
+        category: 'RAMIONA',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Hantel',
+        animType: 'curl',
+        musclesPrimary: 'Mięsień dwugłowy ramienia (szczyt bicepsa)',
+        musclesSecondary: 'Mięsień ramienny',
+        contraindications: ['wrist'],
+        safetyNote: 'Oprzyj tylną część ramienia (triceps) stabilnie o wewnętrzną stronę uda – nie naciskaj łokciem bezpośrednio na staw kolanowy.',
+        breathing: 'Wydech podczas podnoszenia hantla, wdech przy opuszczaniu.',
+        mistakes: ['Opieranie czubka łokcia bezpośrednio na rzepce kolana', 'Pomaganie sobie skrętem barku'],
+        steps: [
+          'Usiądź na krześle lub ławce z szeroko rozstawionymi nogami.',
+          'Chwyć hantel w jedną dłoń i oprzyj ramię o wewnętrzną stronę uda.',
+          'Ugnij przedramię, kierując hantel w stronę przeciwległego barku.',
+          'Zatrzymaj ruch na 1 sekundę w szczycie napięcia i powoli opuść.'
+        ],
+        variants: {
+          beginner: { name: 'Uginanie koncentracyjne z lekkim ciężarem', sets: 3, reps: 10, weightKg: 4, note: '10 powtórzeń na rękę – maksymalne czucie mięśniowe.' },
+          intermediate: { name: 'Uginanie koncentracyjne z 2-sekundowym spięciem', sets: 3, reps: 12, weightKg: 8, note: '12 powtórzeń na rękę.' },
+          advanced: { name: 'Uginanie koncentracyjne + powolny negatyw (4 sek.)', sets: 4, reps: 10, weightKg: 10, note: '10 powtórzeń na rękę.' }
+        }
+      },
+      {
+        id: 'arms_overhead_triceps',
+        name: 'Prostowanie ramion z hantlem nad głową (triceps)',
+        category: 'RAMIONA',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Hantel lub Kettlebell 10 kg',
+        animType: 'press',
+        musclesPrimary: 'Mięsień trójgłowy ramienia (głowa długa tricepsa)',
+        musclesSecondary: 'Mięśnie stabilizujące bark i brzuch',
+        contraindications: ['shoulder', 'wrist'],
+        safetyNote: 'Nie wyginaj odcinka lędźwiowego w łuk. Zawsze napinaj brzuch i pośladki podczas pracy nad głową.',
+        breathing: 'Wdech podczas opuszczania ciężaru za głowę, wydech przy prostowaniu ramion.',
+        mistakes: ['Rozchodzenie się łokci szeroko na boki', 'Przeprost w kręgosłupie lędźwiowym', 'Niepełny wyprost łokci w górze'],
+        steps: [
+          'Usiądź prosto lub stań ze stabilnie napiętym brzuchem.',
+          'Chwyć jeden hantel oburącz za talerz (lub kettlebell za rogi) i unieś nad głowę.',
+          'Trzymając łokcie skierowane w przód, zegnij przedramiona i opuść ciężar za głowę.',
+          'Wyprostuj ramiona w górę, mocno napinając tricepsy.'
+        ],
+        variants: {
+          beginner: { name: 'Prostowanie oburącz siedząc z lekkim hantlem', sets: 3, reps: 10, weightKg: 6, note: 'Oparcie pleców ułatwia ochronę lędźwi.' },
+          intermediate: { name: 'Prostowanie oburącz stojąc z kettlebell 10 kg / hantlem', sets: 3, reps: 12, weightKg: 10, note: 'Łokcie wąsko przez cały czas trwania serii.' },
+          advanced: { name: 'Prostowanie jednorącz z hantlem nad głową', sets: 4, reps: 10, weightKg: 8, note: '10 powtórzeń na rękę – pełna izolacja i stabilizacja.' }
+        }
+      },
+      {
+        id: 'arms_skullcrusher',
+        name: 'Francuskie wyciskanie',
+        category: 'RAMIONA',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Hantle',
+        animType: 'curl',
+        musclesPrimary: 'Mięsień trójgłowy ramienia (wszystkie trzy głowy)',
+        musclesSecondary: 'Mięśnie przedramion, stabilizatory łopatki',
+        contraindications: ['shoulder', 'wrist'],
+        safetyNote: 'Wykonuj ruch na macie na podłodze (Floor Skullcrusher) – podłoga naturalnie zabezpiecza łokcie przed nadmiernym przeciążeniem.',
+        breathing: 'Wdech podczas opuszczania hantli obok skroni, wydech podczas prostowania.',
+        mistakes: ['Otwieranie łokci na zewnątrz', 'Uderzanie hantlami o podłogę bez kontroli'],
+        steps: [
+          'Połóż się na plecach na macie, ugnij kolana i oprzyj stopy płasko o ziemię.',
+          'Wyciśnij dwa hantle pionowo nad klatkę piersiową (chwyt neutralny).',
+          'Utrzymując ramiona nieruchomo, zegnij łokcie i opuść hantle obok uszu/skroni.',
+          'Wyprostuj łokcie wracając do pozycji wyjściowej.'
+        ],
+        variants: {
+          beginner: { name: 'Francuskie wyciskanie leżąc na macie z lekkimi hantlami', sets: 3, reps: 10, weightKg: 4, note: 'Bezpieczny zakres ograniczony podłogą.' },
+          intermediate: { name: 'Francuskie wyciskanie hantli na macie z pauzą', sets: 3, reps: 12, weightKg: 8, note: 'Delikatnie dotknij podłogi za głową i wyciśnij.' },
+          advanced: { name: 'Francuskie wyciskanie + wyciskanie wąskie (seria łączona)', sets: 4, reps: 12, weightKg: 10, note: '12 powtórzeń z pełną kontrolą fazy negatywnej.' }
+        }
+      },
+      {
+        id: 'arms_close_pushup',
+        name: 'Pompki wąskie',
+        category: 'RAMIONA',
+        equipment: 'bodyweight',
+        equipmentLabel: 'Masa ciała',
+        animType: 'press',
+        musclesPrimary: 'Mięsień trójgłowy ramienia (triceps), piersiowy większy',
+        musclesSecondary: 'Przedni akton barków, mięśnie brzucha (core)',
+        contraindications: ['wrist', 'shoulder'],
+        safetyNote: 'Trzymaj dłonie na szerokość barków (nie składaj dłoni w ciasny romb, jeśli czujesz napięcie w nadgarstkach).',
+        breathing: 'Wdech w drodze w dół, wydech przy wypychaniu ciała w górę.',
+        mistakes: ['Opadanie bioder i wyginanie lędźwi', 'Rozszerzanie łokci na 90° zamiast prowadzenia ich blisko tułowia'],
+        steps: [
+          'Przyjmij pozycję podporu przodem, dłonie ustaw na szerokość barków.',
+          'Napnij mocno brzuch i pośladki, aby ciało tworzyło prostą linię.',
+          'Opuść klatkę piersiową w dół, prowadząc łokcie blisko żeber.',
+          'Wypchnij ciało w górę do pełnego wyprostu ramion.'
+        ],
+        variants: {
+          beginner: { name: 'Pompki wąskie na podwyższeniu (kanapa/stół) lub na kolanach', sets: 3, reps: 8, weightKg: 0, note: 'Zbuduj siłę tricepsów w czystej technice.' },
+          intermediate: { name: 'Klasyczne pompki wąskie na podłodze', sets: 3, reps: 12, weightKg: 0, note: 'Łokcie prowadzone blisko tułowia.' },
+          advanced: { name: 'Pompki wąskie z powolnym opuszczaniem (3 sek.)', sets: 4, reps: 15, weightKg: 0, note: 'Maksymalny czas pod napięciem dla tricepsów.' }
+        }
+      },
+      {
+        id: 'arms_tricep_kickback',
+        name: 'Prostowanie ramion w opadzie (Kickback)',
+        category: 'RAMIONA',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Hantle',
+        animType: 'row',
+        musclesPrimary: 'Mięsień trójgłowy ramienia (głowa boczna i przyśrodkowa)',
+        musclesSecondary: 'Tylny akton mięśni naramiennych, mięśnie grzbietu',
+        contraindications: ['lower_back', 'shoulder'],
+        safetyNote: 'Użyj umiarkowanego ciężaru, który pozwala zatrzymać ramię w pełnym wyproście bez szarpania.',
+        breathing: 'Wydech przy wyproście przedramienia w tył, wdech przy powrocie.',
+        mistakes: ['Opadanie łokcia w dół podczas serii', 'Machanie hantlem siłą rozpędu'],
+        steps: [
+          'Pochyl prosty tułów do kąta ok. 45°, lekko ugnij kolana.',
+          'Unieś łokcie w górę tak, aby ramiona były równoległe do tułowia.',
+          'Wyprostuj przedramiona w tył do pełnego napięcia tricepsów.',
+          'Zatrzymaj na 1 sekundę i wróć do kąta 90° w łokciu.'
+        ],
+        variants: {
+          beginner: { name: 'Kickback jednorącz z podparciem o kolano/kanapę', sets: 3, reps: 10, weightKg: 4, note: '10 powtórzeń na rękę z pełną stabilizacją pleców.' },
+          intermediate: { name: 'Kickback oburącz w opadzie tułowia', sets: 3, reps: 12, weightKg: 6, note: '1 sekunda zatrzymania w pełnym wyproście.' },
+          advanced: { name: 'Kickback oburącz z 2-sekundową izometrią w szczycie', sets: 4, reps: 14, weightKg: 8, note: 'Palące dopięcie tricepsa w każdym powtórzeniu.' }
+        }
+      },
+
+      // ==================== 3. BARKI (7 ćwiczeń) ====================
+      {
+        id: 'shoulders_ohp',
+        name: 'Wyciskanie hantli nad głowę',
+        category: 'BARKI',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Hantle (do 20 kg)',
+        animType: 'press',
+        musclesPrimary: 'Mięsień naramienny (akton przedni i boczny)',
+        musclesSecondary: 'Mięsień trójgłowy ramienia, czworoboczny, mięśnie brzucha',
+        contraindications: ['shoulder', 'lower_back'],
+        safetyNote: 'Prowadź łokcie lekko przed linią tułowia (płaszczyzna łopatkowa ~30°), aby chronić stawy barkowe.',
+        breathing: 'Wydech podczas wyciskania hantli nad głowę, wdech podczas opuszczania do linii barków.',
+        mistakes: ['Przeprost w odcinku lędźwiowym', 'Odwodzenie łokci całkowicie na boki w jednej linii z barkami'],
+        steps: [
+          'Usiądź prosto lub stań ze stopami na szerokość bioder, napnij brzuch i pośladki.',
+          'Unieś hantle na wysokość barków, łokcie skieruj lekko do przodu.',
+          'Wyciśnij hantle pionowo w górę, nie zderzając ich ze sobą.',
+          'Opuść ciężar płynnie z powrotem do wysokości brody/barków.'
+        ],
+        variants: {
+          beginner: { name: 'Wyciskanie hantli siedząc z oparciem', sets: 3, reps: 10, weightKg: 6, note: 'Stabilne oparcie chroni kręgosłup lędźwiowy.' },
+          intermediate: { name: 'Wyciskanie hantli stojąc (Strict Press)', sets: 4, reps: 10, weightKg: 10, note: 'Zero pomocy z nóg, pełna praca barków i core.' },
+          advanced: { name: 'Wyciskanie hantli stojąc z 2-sekundową pauzą na wysokości oczu', sets: 4, reps: 10, weightKg: 14, note: 'Maksymalna siła i stabilizacja.' }
+        }
+      },
+      {
+        id: 'shoulders_lateral_raise',
+        name: 'Unoszenie hantli bokiem',
+        category: 'BARKI',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Hantle',
+        animType: 'press',
+        musclesPrimary: 'Mięsień naramienny (akton boczny/środkowy)',
+        musclesSecondary: 'Mięsień nadgrzebieniowy, czworoboczny',
+        contraindications: ['shoulder'],
+        safetyNote: 'Unosź ciężar maksymalnie do wysokości barków. Nie skręcaj nadgarstków kciukami mocno w dół („wylewanie wody”) – utrzymuj neutralną dłoń.',
+        breathing: 'Wydech przy unoszeniu ramion na boki, wdech przy powolnym opuszczaniu.',
+        mistakes: ['Zarzucanie ciężaru bujaniem tułowia', 'Podciąganie barków do uszu (angażowanie kapturów)', 'Zbyt duży ciężar'],
+        steps: [
+          'Stań prosto z hantlami przy udach, łokcie lekko ugięte (ok. 15°).',
+          'Obniż barki (ściągnij łopatki lekko w dół).',
+          'Unieś hantle na boki (lekko w przód w płaszczyźnie łopatkowej) do linii barków.',
+          'Opuszczaj ciężar powoli przez 2–3 sekundy.'
+        ],
+        variants: {
+          beginner: { name: 'Unoszenie hantli bokiem z lekkim ciężarem', sets: 3, reps: 12, weightKg: 3, note: 'Skup się na prowadzeniu ruchu łokciem, nie dłonią.' },
+          intermediate: { name: 'Unoszenie bokiem z 1-sekundową pauzą na górze', sets: 4, reps: 12, weightKg: 6, note: 'Kontrolowane opuszczanie bez opadania rąk.' },
+          advanced: { name: 'Unoszenie bokiem + powolny negatyw (3 sek.)', sets: 4, reps: 15, weightKg: 8, note: 'Wysoka objętość i izolacja aktonu bocznego.' }
+        }
+      },
+      {
+        id: 'shoulders_front_raise',
+        name: 'Unoszenie hantli przodem',
+        category: 'RAMIONA',
+        category: 'BARKI',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Hantle lub Kettlebell 10 kg',
+        animType: 'press',
+        musclesPrimary: 'Mięsień naramienny (akton przedni)',
+        musclesSecondary: 'Mięsień piersiowy większy (część obojczykowa)',
+        contraindications: ['shoulder'],
+        safetyNote: 'Zatrzymaj ruch na wysokości oczu/barków, aby uniknąć ciasnoty podbarkowej.',
+        breathing: 'Wydech podczas unoszenia ciężaru w przód, wdech przy opuszczaniu.',
+        mistakes: ['Odchylanie pleców do tyłu podczas podnoszenia', 'Unoszenie ciężaru wysoko ponad głowę'],
+        steps: [
+          'Stań prosto z napiętym brzuchem, hantle trzymaj przed udami.',
+          'Unieś hantle przed siebie (naprzemiennie lub oburącz) do wysokości barków.',
+          'Utrzymaj łokcie lekko ugięte przez cały ruch.',
+          'Opuść ciężar z pełną kontrolą do pozycji wyjściowej.'
+        ],
+        variants: {
+          beginner: { name: 'Naprzemienne unoszenie hantli przodem', sets: 3, reps: 10, weightKg: 4, note: '10 powtórzeń na rękę bez kołysania tułowiem.' },
+          intermediate: { name: 'Unoszenie przodem z kettlebell 10 kg oburącz', sets: 3, reps: 12, weightKg: 10, note: 'Chwyć kettlebell za rogi rączki, pełna stabilizacja brzucha.' },
+          advanced: { name: 'Jednoczesne unoszenie hantli przodem chwytem młotkowym', sets: 4, reps: 12, weightKg: 8, note: 'Płynne tempo bez zatrzymywania na dole.' }
+        }
+      },
+      {
+        id: 'shoulders_rear_delt_fly',
+        name: 'Odwrotne rozpiętki',
+        category: 'BARKI',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Hantle',
+        animType: 'row',
+        musclesPrimary: 'Mięsień naramienny (akton tylny)',
+        musclesSecondary: 'Mięśnie równoległoboczne, czworoboczny (część środkowa)',
+        contraindications: ['lower_back', 'shoulder'],
+        safetyNote: 'Utrzymuj prosty kręgosłup w opadzie tułowia lub oprzyj klatkę piersiową o oparcie krzesła.',
+        breathing: 'Wydech przy odwodzeniu ramion na boki, wdech przy opuszczaniu.',
+        mistakes: ['Mocne ściąganie łopatek zamiast pracy tylnego aktonu barku', 'Prostowanie tułowia przy każdym powtórzeniu'],
+        steps: [
+          'Pochyl prosty tułów niemal równolegle do podłogi (lub oprzyj się na skosie).',
+          'Hantle zwisają swobodnie pod klatką piersiową, łokcie lekko ugięte.',
+          'Odwiedź ramiona szeroko na boki, prowadząc łokcie w górę.',
+          'Wróć wolnym ruchem do pozycji startowej.'
+        ],
+        variants: {
+          beginner: { name: 'Odwrotne rozpiętki siedząc w opadzie tułowia', sets: 3, reps: 12, weightKg: 3, note: 'Pozycja siedząca stabilizuje dolny odcinek pleców.' },
+          intermediate: { name: 'Odwrotne rozpiętki stojąc w opadzie', sets: 4, reps: 14, weightKg: 5, note: '1 sekunda zatrzymania w górnej pozycji.' },
+          advanced: { name: 'Odwrotne rozpiętki w opadzie z 2-sekundowym opuszczaniem', sets: 4, reps: 15, weightKg: 8, note: 'Doskonałe dla postawy i równowagi barków.' }
+        }
+      },
+      {
+        id: 'shoulders_arnold_press',
+        name: 'Arnold press',
+        category: 'BARKI',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Hantle',
+        animType: 'press',
+        musclesPrimary: 'Mięsień naramienny (wszystkie trzy aktony)',
+        musclesSecondary: 'Triceps, mięsień czworoboczny, mięśnie core',
+        contraindications: ['shoulder'],
+        safetyNote: 'Wykonuj rotację przedramion płynnie bez szarpania w stawie barkowym.',
+        breathing: 'Wydech podczas rotacji i wyciskania w górę, wdech przy powrocie przed twarz.',
+        mistakes: ['Zbyt szybkie wyciskanie bez pełnej rotacji', 'Wyginanie odcinka lędźwiowego'],
+        steps: [
+          'Usiądź lub stań prosto, trzymając hantle przed klatką piersiową podchwytem (dłonie skierowane do siebie).',
+          'Rozpocznij wyciskanie, płynnie obracając dłonie na zewnątrz.',
+          'W górnym punkcie dłonie skierowane są do przodu, a ramiona są wyprostowane.',
+          'Odwróć ruch podczas opuszczania hantli przed twarz.'
+        ],
+        variants: {
+          beginner: { name: 'Arnold press siedząc z lekkimi hantlami', sets: 3, reps: 10, weightKg: 5, note: 'Opanuj płynną rotację nadgarstków i łokci.' },
+          intermediate: { name: 'Arnold press stojąc', sets: 3, reps: 10, weightKg: 8, note: 'Napięty brzuch chroni odcinek lędźwiowy.' },
+          advanced: { name: 'Arnold press z 2-sekundowym opuszczaniem', sets: 4, reps: 12, weightKg: 12, note: 'Pełne zaangażowanie całych mięśni naramiennych.' }
+        }
+      },
+      {
+        id: 'shoulders_kb_single_press',
+        name: 'Wyciskanie kettlebell jednorącz',
+        category: 'BARKI',
+        equipment: 'kettlebell',
+        equipmentLabel: 'Kettlebell 10 kg',
+        animType: 'press',
+        musclesPrimary: 'Mięsień naramienny, stabilizatory stożka rotatorów',
+        musclesSecondary: 'Triceps, mięśnie skośne brzucha (antyrotacja)',
+        contraindications: ['shoulder', 'wrist', 'lower_back'],
+        safetyNote: 'Utrzymuj nadgarstek prosty (nie wyginaj dłoni do tyłu pod ciężarem kuli kettlebell).',
+        breathing: 'Wdech w pozycji rack, wydech przy wyciskaniu odważnika w górę.',
+        mistakes: ['Przechylanie tułowia na bok przeciwny do pracującej ręki', 'Zginanie nadgarstka'],
+        steps: [
+          'Ustaw kettlebell 10 kg w pozycji rack przy barku (kula spoczywa między przedramieniem a ramieniem).',
+          'Napnij mocno mięśnie brzucha i pośladków.',
+          'Wyciśnij odważnik pionowo w górę do wyprostu łokcia (biceps blisko ucha).',
+          'Opuść ciężar kontrolowanym ruchem z powrotem do pozycji rack.'
+        ],
+        variants: {
+          beginner: { name: 'Wyciskanie jednorącz lekkim hantlem (nauka toru rack)', sets: 3, reps: 8, weightKg: 6, note: '8 powtórzeń na rękę – przygotowanie do kettlebell 10 kg.' },
+          intermediate: { name: 'Wyciskanie kettlebell 10 kg jednorącz stojąc', sets: 3, reps: 8, weightKg: 10, note: '8 powtórzeń na rękę, pełna stabilizacja korpusu.' },
+          advanced: { name: 'Wyciskanie kettlebell 10 kg z pauzą w połowie ruchu', sets: 4, reps: 10, weightKg: 10, note: '10 powtórzeń na rękę, zero przechylania tułowia.' }
+        }
+      },
+      {
+        id: 'shoulders_high_pull',
+        name: 'Kontrolowane przyciąganie hantli wzdłuż tułowia',
+        category: 'BARKI',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Hantle lub Kettlebell',
+        animType: 'row',
+        musclesPrimary: 'Mięsień naramienny (akton boczny i przedni), czworoboczny',
+        musclesSecondary: 'Mięsień dwugłowy ramienia, przedramiona',
+        contraindications: ['shoulder', 'wrist'],
+        safetyNote: 'Unosź łokcie maksymalnie do wysokości barków (nie wyżej), prowadząc hantle na szerokość barków – bez ciasnego chwytu.',
+        breathing: 'Wydech przy przyciąganiu ciężaru w górę, wdech przy opuszczaniu.',
+        mistakes: ['Zbyt wąski chwyt powodujący dyskomfort w barkach', 'Unoszenie łokci wysoko ponad linię uszu'],
+        steps: [
+          'Stań prosto z hantlami trzymanymi przed udami na szerokość barków.',
+          'Prowadź łokcie na boki i w górę, utrzymując hantle blisko tułowia.',
+          'Zatrzymaj ruch, gdy ramiona znajdą się równolegle do podłogi.',
+          'Powoli opuść ciężar do pozycji startowej.'
+        ],
+        variants: {
+          beginner: { name: 'Przyciąganie lekkich hantli wzdłuż tułowia', sets: 3, reps: 10, weightKg: 4, note: 'Szeroki, wygodny tor dłoni chroniący stawy barkowe.' },
+          intermediate: { name: 'Przyciąganie hantli z 1-sekundowym zatrzymaniem', sets: 3, reps: 12, weightKg: 8, note: 'Prowadź ruch łokciami.' },
+          advanced: { name: 'Przyciąganie kettlebell / hantli w tempie kontrolowanym', sets: 4, reps: 12, weightKg: 10, note: 'Pełna kontrola bez szarpania z bioder.' }
+        }
+      },
+
+      // ==================== 4. BRZUCH (7 ćwiczeń) ====================
+      {
+        id: 'core_plank',
+        name: 'Plank (Deska)',
+        category: 'BRZUCH',
+        equipment: 'bodyweight',
+        equipmentLabel: 'Masa ciała',
+        animType: 'core',
+        musclesPrimary: 'Mięsień poprzeczny brzucha, prosty brzucha',
+        musclesSecondary: 'Mięśnie skośne brzucha, pośladkowe, stabilizatory barków',
+        contraindications: ['lower_back', 'shoulder'],
+        safetyNote: 'Podwiń lekko miednicę (tyłopochylenie) i mocno napnij pośladki – gdy poczujesz napięcie w lędźwiach, przerwij serię.',
+        breathing: 'Spokojny, płytki oddech przeponowy przez nos przy stale napiętym brzuchu.',
+        mistakes: ['Opadanie bioder w dół (przeprost w lędźwiach)', 'Zadzieranie bioder wysoko do góry', 'Wstrzymywanie oddechu'],
+        steps: [
+          'Oprzyj przedramiona na macie dokładnie pod barkami.',
+          'Wyprostuj nogi i oprzyj ciężar na palcach stóp (rozstaw na szerokość bioder).',
+          'Napnij pośladki, uda i przyciągnij pępek w stronę kręgosłupa.',
+          'Utrzymaj idealnie prostą linię ciała przez wyznaczony czas (1 powt. = 1 sekunda).'
+        ],
+        variants: {
+          beginner: { name: 'Plank na przedramionach (30 sekund)', sets: 3, reps: 30, weightKg: 0, note: 'Wartość powtórzeń oznacza sekundy utrzymania pozycji.' },
+          intermediate: { name: 'Plank RKC z maksymalnym napięciem (45 sekund)', sets: 3, reps: 45, weightKg: 0, note: 'Ściągaj łokcie w stronę palców stóp bez przesuwania ich po macie.' },
+          advanced: { name: 'Plank z naprzemiennym uniesieniem nogi (60 sekund)', sets: 4, reps: 60, weightKg: 0, note: 'Biodra pozostają nieruchomo równolegle do maty.' }
+        }
+      },
+      {
+        id: 'core_dead_bug',
+        name: 'Dead bug (Martwy robak)',
+        category: 'BRZUCH',
+        equipment: 'bodyweight',
+        equipmentLabel: 'Masa ciała lub lekki hantel',
+        animType: 'core',
+        musclesPrimary: 'Mięsień poprzeczny brzucha, prosty brzucha',
+        musclesSecondary: 'Zginacze bioder, stabilizatory kręgosłupa lędźwiowego',
+        contraindications: ['lower_back'],
+        safetyNote: 'Przez cały czas trwania ćwiczenia odcinek lędźwiowy musi być dociśnięty do podłogi.',
+        breathing: 'Długi wydech podczas prostowania ręki i przeciwnej nogi, wdech przy powrocie.',
+        mistakes: ['Odrywanie dolnych pleców od maty przy opuszczaniu nogi', 'Zbyt szybkie machanie kończynami'],
+        steps: [
+          'Połóż się na plecach, unieś ręce pionowo nad barki, a nogi ugnij pod kątem 90° w biodrach i kolanach.',
+          'Dociśnij lędźwia do maty (brak wolnej przestrzeni pod plecami).',
+          'Powoli wyprostuj prawą rękę za głowę i lewą nogę tuż nad podłogę.',
+          'Wróć do pozycji wyjściowej i zmień stronę.'
+        ],
+        variants: {
+          beginner: { name: 'Dead bug – praca samymi nogami lub krótki zakres', sets: 3, reps: 10, weightKg: 0, note: '10 powtórzeń łącznie – priorytet to dociśnięte lędźwia.' },
+          intermediate: { name: 'Pełny Dead bug naprzemienny z długim wydechem', sets: 3, reps: 16, weightKg: 0, note: '16 powtórzeń (po 8 na stronę) w wolnym tempie.' },
+          advanced: { name: 'Dead bug z trzymaniem hantla/kettlebell nad klatką', sets: 4, reps: 16, weightKg: 6, note: 'Dodatkowy opór wzmacnia głęboką stabilizację.' }
+        }
+      },
+      {
+        id: 'core_russian_twist',
+        name: 'Russian twist z kettlebell',
+        category: 'BRZUCH',
+        equipment: 'kettlebell',
+        equipmentLabel: 'Kettlebell 10 kg / Hantel / Masa ciała',
+        animType: 'core',
+        musclesPrimary: 'Mięśnie skośne brzucha (zewnętrzne i wewnętrzne)',
+        musclesSecondary: 'Mięsień prosty brzucha, poprzeczny',
+        contraindications: ['lower_back'],
+        safetyNote: 'Obracaj całą klatkę piersiową wraz z barkami, nie przenoś samego ciężaru samymi rękami przy nieruchomym tułowiu.',
+        breathing: 'Wydech przy każdym skręcie tułowia w bok, wdech w centrum.',
+        mistakes: ['Zaokrąglanie odcinka lędźwiowego', 'Przekładanie samego odważnika bez skrętu klatki piersiowej'],
+        steps: [
+          'Usiądź na macie z ugiętymi kolanami, odchyl prosty tułów o ok. 30–40°.',
+          'Chwyć kettlebell lub hantel oburącz przed klatką piersiową.',
+          'Wykonaj kontrolowany skręt klatki piersiowej w prawą stronę.',
+          'Wróć przez centrum i wykonaj skręt w lewą stronę.'
+        ],
+        variants: {
+          beginner: { name: 'Russian twist z piętami opartymi na podłodze (bez ciężaru)', sets: 3, reps: 14, weightKg: 0, note: '14 skrętów łącznie, proste plecy.' },
+          intermediate: { name: 'Russian twist z hantlem (piety na ziemi)', sets: 3, reps: 16, weightKg: 6, note: '16 skrętów łącznie z pełną kontrolą rotacji.' },
+          advanced: { name: 'Russian twist z kettlebell 10 kg (stopy uniesione)', sets: 4, reps: 20, weightKg: 10, note: '20 skrętów łącznie bez bujania nogami.' }
+        }
+      },
+      {
+        id: 'core_leg_raises',
+        name: 'Unoszenie nóg leżąc',
+        category: 'BRZUCH',
+        equipment: 'bodyweight',
+        equipmentLabel: 'Masa ciała',
+        animType: 'core',
+        musclesPrimary: 'Mięsień prosty brzucha (dolna część), poprzeczny',
+        musclesSecondary: 'Mięsień biodrowo-lędźwiowy',
+        contraindications: ['lower_back'],
+        safetyNote: 'Opuszczaj nogi tylko do takiego kąta, przy którym dolne plecy pozostają przyklejone do maty.',
+        breathing: 'Wydech przy unoszeniu nóg w górę, wdech przy powolnym opuszczaniu.',
+        mistakes: ['Wyginanie kręgosłupa lędźwiowego w łuk przy opuszczaniu nóg', 'Uderzanie piętami o podłogę'],
+        steps: [
+          'Połóż się na plecach, dłonie ułóż wzdłuż tułowia (lub lekko pod pośladkami dla wsparcia).',
+          'Dociśnij odcinek lędźwiowy do podłogi i unieś wyprostowane nogi do pionu.',
+          'Powoli opuszczaj nogi w dół przez 3 sekundy, zatrzymując je 5–10 cm nad ziemią.',
+          'Unieś nogi z powrotem, napinając dół brzucha.'
+        ],
+        variants: {
+          beginner: { name: 'Unoszenie ugiętych kolan do klatki piersiowej leżąc', sets: 3, reps: 10, weightKg: 0, note: 'Krótsza dźwignia chroni odcinek lędźwiowy.' },
+          intermediate: { name: 'Unoszenie prostych nóg do kąta 45° nad ziemią', sets: 3, reps: 12, weightKg: 0, note: 'Zatrzymaj ruch przed oderwaniem lędźwi od maty.' },
+          advanced: { name: 'Pełne unoszenie nóg z uniesieniem bioder w górze (Reverse Crunch)', sets: 4, reps: 15, weightKg: 0, note: '3 sekundy opuszczania nóg w każdym powtórzeniu.' }
+        }
+      },
+      {
+        id: 'core_bicycle_crunch',
+        name: 'Bicycle crunch (Rowerek)',
+        category: 'BRZUCH',
+        equipment: 'bodyweight',
+        equipmentLabel: 'Masa ciała',
+        animType: 'core',
+        musclesPrimary: 'Mięśnie skośne brzucha, prosty brzucha',
+        musclesSecondary: 'Zginacze bioder, mięsień poprzeczny',
+        contraindications: ['lower_back'],
+        safetyNote: 'Nie ciągnij rękami za szyję – dłonie jedynie delikatnie dotykają skroni.',
+        breathing: 'Rytmiczny wydech przy każdym zbliżeniu barku do przeciwnego kolana.',
+        mistakes: ['Ciągnięcie głowy dłońmi w przód', 'Zbyt szybkie, chaotyczne machanie nogami'],
+        steps: [
+          'Połóż się na plecach, opuszki palców ułóż przy skroniach.',
+          'Unieś łopatki nad matę i zegnij nogi pod kątem 90°.',
+          'Przyciągnij prawe kolano w stronę klatki, kierując do niego lewy bark (nie sam łokieć).',
+          'Wyprostuj w tym czasie lewą nogę, a następnie płynnie zmień stronę.'
+        ],
+        variants: {
+          beginner: { name: 'Wolny Bicycle crunch (nogi wyżej nad podłogą)', sets: 3, reps: 12, weightKg: 0, note: '12 powtórzeń łącznie – pełna kontrola szyi i lędźwi.' },
+          intermediate: { name: 'Kontrolowany Bicycle crunch z pauzą 1 sek.', sets: 3, reps: 18, weightKg: 0, note: 'Zatrzymaj na 1 sekundę każdy skręt.' },
+          advanced: { name: 'Bicycle crunch w tempie wolnym (3 sek. na powtórzenie)', sets: 4, reps: 24, weightKg: 0, note: '24 powtórzenia łącznie – maksymalne napięcie mięśni skośnych.' }
+        }
+      },
+      {
+        id: 'core_mountain_climbers',
+        name: 'Mountain climbers',
+        category: 'BRZUCH',
+        equipment: 'bodyweight',
+        equipmentLabel: 'Masa ciała',
+        animType: 'core',
+        musclesPrimary: 'Mięsień prosty i poprzeczny brzucha, zginacze bioder',
+        musclesSecondary: 'Mięśnie naramienne, klatka piersiowa, układ krążenia',
+        contraindications: ['wrist', 'shoulder', 'lower_back'],
+        safetyNote: 'Utrzymuj barki dokładnie nad dłońmi i nie podrzucaj bioder wysoko w górę.',
+        breathing: 'Równy, płynny oddech bez wstrzymywania powietrza podczas pracy nóg.',
+        mistakes: ['Wysokie podnoszenie pośladków', 'Cofanie barków daleko za linię dłoni'],
+        steps: [
+          'Przyjmij stabilną pozycję wysokiego podporu przodem (dłonie pod barkami).',
+          'Napnij brzuch i przyciągnij jedno kolano w kierunku klatki piersiowej.',
+          'Wróć stopą na miejsce i przyciągnij drugie kolano.',
+          'Utrzymuj stabilny tułów przez całą serię (1 powt. = jedno przyciągnięcie).'
+        ],
+        variants: {
+          beginner: { name: 'Wolne Mountain climbers z podparciem dłoni na kanapie', sets: 3, reps: 16, weightKg: 0, note: '16 przyciągnięć łącznie w spokojnym tempie.' },
+          intermediate: { name: 'Klasyczne Mountain climbers na podłodze', sets: 3, reps: 24, weightKg: 0, note: '24 przyciągnięcia łącznie, stabilne biodra.' },
+          advanced: { name: 'Cross-body Mountain climbers (kolano do przeciwnego łokcia)', sets: 4, reps: 30, weightKg: 0, note: '30 przyciągnięć łącznie – silna praca mięśni skośnych.' }
+        }
+      },
+      {
+        id: 'core_side_plank',
+        name: 'Side plank (Deska boczna)',
+        category: 'BRZUCH',
+        equipment: 'bodyweight',
+        equipmentLabel: 'Masa ciała',
+        animType: 'core',
+        musclesPrimary: 'Mięśnie skośne brzucha, czworoboczny lędźwi',
+        musclesSecondary: 'Pośladkowy średni, stabilizatory barku',
+        contraindications: ['shoulder', 'wrist'],
+        safetyNote: 'Łokieć musi znajdować się dokładnie pod stawem barkowym, aby nie przeciążać torebki stawowej.',
+        breathing: 'Spokojny, głęboki oddech przy stale uniesionych biodrach.',
+        mistakes: ['Opadanie bioder w dół', 'Rotacja tułowia przodem do podłogi'],
+        steps: [
+          'Połóż się na boku, oprzyj przedramię na macie dokładnie pod barkiem.',
+          'Ułóż stopy jedna na drugiej (lub jedna przed drugą dla lepszej równowagi).',
+          'Unieś biodra tak, aby ciało utworzyło prostą linię od głowy do stóp.',
+          'Utrzymaj pozycję, a następnie zmień stronę (czas w sekundach na stronę).'
+        ],
+        variants: {
+          beginner: { name: 'Side plank na ugiętych kolanach (25 sek. na stronę)', sets: 3, reps: 25, weightKg: 0, note: 'Krótsza dźwignia idealna do nauki napięcia boku tułowia.' },
+          intermediate: { name: 'Klasyczny Side plank na prostych nogach (35 sek. na stronę)', sets: 3, reps: 35, weightKg: 0, note: '35 sekund na lewy i prawy bok.' },
+          advanced: { name: 'Side plank z opuszczaniem i unoszeniem bioder (Hip Dips)', sets: 4, reps: 12, weightKg: 0, note: '12 powtórzeń na każdą stronę.' }
+        }
+      },
+
+      // ==================== 5. PLECY (7 ćwiczeń) ====================
+      {
+        id: 'back_db_row',
+        name: 'Wiosłowanie hantlami w opadzie',
+        category: 'PLECY',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Hantle (do 20 kg)',
+        animType: 'row',
+        musclesPrimary: 'Mięsień najszerszy grzbietu, czworoboczny, równoległoboczny',
+        musclesSecondary: 'Tylny akton barków, biceps, prostowniki grzbietu',
+        contraindications: ['lower_back'],
+        safetyNote: 'Trzymaj głowę w przedłużeniu kręgosłupa (patrz w podłogę 1,5 m przed sobą) i nie zaokrąglaj lędźwi.',
+        breathing: 'Wydech podczas przyciągania hantli do bioder, wdech przy opuszczaniu.',
+        mistakes: ['Ciągnięcie hantli do klatki zamiast w stronę bioder', 'Podciąganie barków do uszu', 'Garbienie dolnych pleców'],
+        steps: [
+          'Stań ze stopami na szerokość bioder, lekko ugnij kolana.',
+          'Pochyl prosty tułów do kąta ok. 45°, trzymając hantle przed sobą.',
+          'Ściągnij łopatki i przyciągnij hantle w kierunku dolnych żeber/bioder.',
+          'Zatrzymaj na 1 sekundę w górze i powoli opuść ramiona.'
+        ],
+        variants: {
+          beginner: { name: 'Wiosłowanie hantlami w opadzie (lekki ciężar)', sets: 3, reps: 10, weightKg: 6, note: 'Skup się na pracy łopatek, nie samych ramion.' },
+          intermediate: { name: 'Wiosłowanie hantlami w opadzie z pauzą 1 sek.', sets: 4, reps: 12, weightKg: 12, note: 'Mocne dopięcie mięśni grzbietu w górze.' },
+          advanced: { name: 'Wiosłowanie hantlami w głębokim opadzie + 3 sek. negatyw', sets: 4, reps: 12, weightKg: 16, note: 'Pełne rozciągnięcie najszerszego grzbietu na dole.' }
+        }
+      },
+      {
+        id: 'back_single_arm_row',
+        name: 'Wiosłowanie jednorącz',
+        category: 'PLECY',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Hantel (do 20 kg) + podpora',
+        animType: 'row',
+        musclesPrimary: 'Mięsień najszerszy grzbietu, równoległoboczny',
+        musclesSecondary: 'Tylny akton barku, biceps, mięśnie skośne brzucha',
+        contraindications: ['lower_back', 'wrist'],
+        safetyNote: 'Oparcie wolnej ręki na krześle lub kanapie odciąża kręgosłup lędźwiowy i pozwala bezpiecznie pracować z większym hantlem.',
+        breathing: 'Wydech przy przyciąganiu hantla do biodra, wdech przy opuszczaniu.',
+        mistakes: ['Skręcanie całego tułowia podczas podciągania ciężaru', 'Szarpanie z ramienia bez ruchu łopatki'],
+        steps: [
+          'Oprzyj jedną dłoń i kolano o stabilną kanapę/ławkę (lub oprzyj dłoń o udo w wykroku).',
+          'Ustaw plecy równolegle do podłogi, brzuch napięty.',
+          'Przyciągnij hantel łukiem w stronę biodra, prowadząc łokieć blisko ciała.',
+          'Opuść hantel do pełnego rozciągnięcia łopatki i powtórz na drugą stronę.'
+        ],
+        variants: {
+          beginner: { name: 'Wiosłowanie jednorącz z podparciem o kanapę', sets: 3, reps: 10, weightKg: 8, note: '10 powtórzeń na stronę – idealne wsparcie kręgosłupa.' },
+          intermediate: { name: 'Wiosłowanie jednorącz z hantlem', sets: 4, reps: 12, weightKg: 14, note: '12 powtórzeń na stronę z 1-sekundową pauzą.' },
+          advanced: { name: 'Wiosłowanie jednorącz ciężkim hantlem (18–20 kg)', sets: 4, reps: 12, weightKg: 18, note: '12 powtórzeń na stronę, pełna kontrola antyrotacyjna.' }
+        }
+      },
+      {
+        id: 'back_db_deadlift',
+        name: 'Martwy ciąg z hantlami',
+        category: 'PLECY',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Hantle (do 20 kg)',
+        animType: 'squat',
+        musclesPrimary: 'Prostowniki grzbietu, pośladkowe wielkie, dwugłowe uda',
+        musclesSecondary: 'Mięsień czworoboczny, czworogłowe uda, mięśnie brzucha',
+        contraindications: ['lower_back', 'knee'],
+        safetyNote: 'Zawsze najpierw napnij brzuch i ściągnij łopatki przed oderwaniem hantli od podłoża.',
+        breathing: 'Wdech przed uniesieniem ciężaru, wydech w górnej fazie po wyproście bioder.',
+        mistakes: ['Podnoszenie ciężaru „kocim grzbietem”', 'Przeprost kręgosłupa w górnym punkcie'],
+        steps: [
+          'Ustaw hantle po zewnętrznej stronie stóp, stań na szerokość bioder.',
+          'Cofnij biodra i ugnij kolana, utrzymując klatkę piersiową uniesioną i proste plecy.',
+          'Chwyć hantle mocno, napnij korpus i wstań, wypychając biodra w przód.',
+          'Opuść hantle po tym samym torze blisko nóg.'
+        ],
+        variants: {
+          beginner: { name: 'Martwy ciąg z hantlami z podwyższenia (np. z książek/stepu)', sets: 3, reps: 10, weightKg: 8, note: 'Skrócony zakres ułatwia utrzymanie prostych pleców.' },
+          intermediate: { name: 'Klasyczny martwy ciąg z hantlami z podłogi', sets: 4, reps: 10, weightKg: 14, note: 'Pełne zatrzymanie każdego powtórzenia bez odbijania.' },
+          advanced: { name: 'Martwy ciąg z hantlami (18–20 kg) w tempie 3-1-1', sets: 4, reps: 12, weightKg: 18, note: 'Buduje siłę całego łańcucha tylnego.' }
+        }
+      },
+      {
+        id: 'back_kb_row',
+        name: 'Wiosłowanie kettlebell',
+        category: 'PLECY',
+        equipment: 'kettlebell',
+        equipmentLabel: 'Kettlebell 10 kg',
+        animType: 'row',
+        musclesPrimary: 'Mięsień najszerszy grzbietu, równoległoboczny, czworoboczny',
+        musclesSecondary: 'Biceps, przedramiona, stabilizatory tułowia',
+        contraindications: ['lower_back', 'wrist'],
+        safetyNote: 'Trzymaj stabilną pozycję wykroku, opierając wolne przedramię na udzie nogi wykrocznej.',
+        breathing: 'Wydech przy przyciąganiu kettlebell do biodra, wdech przy opuszczaniu.',
+        mistakes: ['Zaokrąglanie barku w dolnej fazie', 'Ciągnięcie odważnika do szyi zamiast do biodra'],
+        steps: [
+          'Przyjmij pozycję wykroku (lewa noga z przodu, lewe przedramię oparte o lewe udo).',
+          'Chwyć kettlebell 10 kg prawą ręką, plecy ustaw prosto.',
+          'Przyciągnij kettlebell w stronę prawego biodra, ściągając łopatkę.',
+          'Powoli opuść odważnik do pełnego wyprostu ramienia.'
+        ],
+        variants: {
+          beginner: { name: 'Wiosłowanie kettlebell 10 kg z wysokim podparciem', sets: 3, reps: 10, weightKg: 10, note: '10 powtórzeń na rękę w stabilnym oparciu.' },
+          intermediate: { name: 'Wiosłowanie kettlebell 10 kg w wykroku', sets: 4, reps: 12, weightKg: 10, note: '12 powtórzeń na rękę z 1-sekundową pauzą.' },
+          advanced: { name: 'Gorilla Row (naprzemienne wiosłowanie z opadu)', sets: 4, reps: 15, weightKg: 10, note: '15 powtórzeń na rękę przy ciągłym napięciu mięśni grzbietu.' }
+        }
+      },
+      {
+        id: 'back_superman',
+        name: 'Superman',
+        category: 'PLECY',
+        equipment: 'bodyweight',
+        equipmentLabel: 'Masa ciała',
+        animType: 'core',
+        musclesPrimary: 'Prostowniki grzbietu, mięśnie pośladkowe',
+        musclesSecondary: 'Tylny akton barków, mięśnie dwugłowe uda',
+        contraindications: ['lower_back', 'shoulder'],
+        safetyNote: 'Unosź klatkę piersiową i nogi tylko na kilka centymetrów – nie wyginaj gwałtownie szyi ani lędźwi.',
+        breathing: 'Wydech podczas unoszenia i spięcia pleców, wdech przy opuszczaniu.',
+        mistakes: ['Zadzieranie głowy wysoko w górę (patrz prosto w matę)', 'Gwałtowne podrzucanie kończyn'],
+        steps: [
+          'Połóż się na brzuchu na macie, wyciągnij ręce przed siebie lub ugnij je w kształt litery „W”.',
+          'Napnij pośladki i delikatnie unieś klatkę piersiową oraz nogi 5–10 cm nad podłogę.',
+          'Zatrzymaj ruch na 2 sekundy, ściągając łopatki.',
+          'Powoli wróć na matę.'
+        ],
+        variants: {
+          beginner: { name: 'Naprzemienny Superman (prawa ręka + lewa noga)', sets: 3, reps: 10, weightKg: 0, note: '10 powtórzeń łącznie – łagodna aktywacja prostowników.' },
+          intermediate: { name: 'Superman z rękami w kształt litery „W” (W-Raise)', sets: 3, reps: 12, weightKg: 0, note: 'Mocniejsza praca mięśni międzyłopatkowych.' },
+          advanced: { name: 'Superman z 3-sekundową izometrią w górze', sets: 4, reps: 14, weightKg: 0, note: 'Pełna wytrzymałość posturalna pleców.' }
+        }
+      },
+      {
+        id: 'back_bird_dog',
+        name: 'Bird dog',
+        category: 'PLECY',
+        equipment: 'bodyweight',
+        equipmentLabel: 'Masa ciała',
+        animType: 'core',
+        musclesPrimary: 'Mięśnie głębokie grzbietu (wielodzielny), prostowniki',
+        musclesSecondary: 'Pośladkowy wielki, mięsień poprzeczny brzucha, barki',
+        contraindications: ['wrist', 'knee'],
+        safetyNote: 'Nie unoś nogi powyżej linii bioder – wyobraź sobie szklankę wody postawioną na dolnej części pleców.',
+        breathing: 'Wydech przy wydłużaniu ręki i nogi, wdech przy powrocie pod tułów.',
+        mistakes: ['Zbyt wysokie unoszenie nogi powodujące wygięcie lędźwi', 'Przechylanie bioder na bok'],
+        steps: [
+          'Przyjmij pozycję klęku podpartego (dłonie pod barkami, kolana pod biodrami).',
+          'Napnij lekko brzuch, utrzymując neutralny kręgosłup.',
+          'Wyciągnij jednocześnie prawą rękę w przód i lewą nogę w tył równolegle do podłogi.',
+          'Zatrzymaj na 2 sekundy, wróć i wykonaj na drugą stronę.'
+        ],
+        variants: {
+          beginner: { name: 'Bird dog (2 sekundy zatrzymania w wyproście)', sets: 3, reps: 10, weightKg: 0, note: '10 powtórzeń łącznie – fundamentalna stabilizacja kręgosłupa.' },
+          intermediate: { name: 'Bird dog z 3-sekundową pauzą i dopięciem pośladka', sets: 3, reps: 14, weightKg: 0, note: '14 powtórzeń łącznie.' },
+          advanced: { name: 'Bird dog w podporze na palcach stóp (kolana 2 cm nad matą)', sets: 4, reps: 14, weightKg: 0, note: 'Wysokie wymagania dla stabilizacji całego tułowia.' }
+        }
+      },
+      {
+        id: 'back_renegade_row',
+        name: 'Renegade row',
+        category: 'PLECY',
+        equipment: 'dumbbells',
+        equipmentLabel: 'Dwa hantle (sześciokątne/stabilne)',
+        animType: 'row',
+        musclesPrimary: 'Mięsień najszerszy grzbietu, mięśnie brzucha (antyrotacja)',
+        musclesSecondary: 'Triceps, przedni akton barków, pośladki',
+        contraindications: ['wrist', 'shoulder', 'lower_back'],
+        safetyNote: 'Używaj wyłącznie stabilnych hantli, które nie toczą się po podłodze. Rozstaw stopy szeroko dla stabilności miednicy.',
+        breathing: 'Wydech podczas przyciągania hantla do biodra, wdech przy odkładaniu na matę.',
+        mistakes: ['Obracanie bioder na boki podczas unoszenia hantla', 'Opadanie odcinka lędźwiowego'],
+        steps: [
+          'Przyjmij pozycję podporu przodem, opierając dłonie na uchwytach dwóch stabilnych hantli.',
+          'Rozstaw stopy szerzej niż barki i mocno napnij brzuch oraz pośladki.',
+          'Przyciągnij jeden hantel w stronę biodra, utrzymując miednicę idealnie równolegle do podłogi.',
+          'Odłóż hantel delikatnie na matę i wykonaj ruch drugą ręką.'
+        ],
+        variants: {
+          beginner: { name: 'Renegade row w podporze na kolanach', sets: 3, reps: 8, weightKg: 6, note: '8 powtórzeń na rękę – nauka antyrotacji bez przeciążania nadgarstków.' },
+          intermediate: { name: 'Renegade row w pełnym podporze przodem', sets: 3, reps: 10, weightKg: 8, note: '10 powtórzeń na rękę.' },
+          advanced: { name: 'Renegade row + pompka po każdej parze powtórzeń', sets: 4, reps: 10, weightKg: 12, note: '10 powtórzeń na rękę – kompleksowe ćwiczenie siłowe.' }
+        }
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * MODULE 4: WARMUP PROTOCOLS (10 DYNAMIC ITEMS, 5 TARGETED ROUTINES)
+     * =========================================================================
+     */
+    const WARMUP_ITEMS = [
+      { id: 'w_arm_circles', name: 'Krążenia ramion', durationSec: 45, target: ['full', 'upper', 'shoulders_arms'], desc: 'Obszerne, kontrolowane krążenia prostych ramion w przód i w tył. Stopniowo zwiększaj zakres ruchu.' },
+      { id: 'w_light_shoulder_mob', name: 'Mobilizacja barków z lekkimi hantlami', durationSec: 50, target: ['full', 'upper', 'shoulders_arms'], desc: 'Użyj bardzo lekkich hantli (2–4 kg) lub masy rąk. Powolne rotacje zewnętrzne i unoszenia w płaszczyźnie łopatkowej.' },
+      { id: 'w_bw_squats', name: 'Przysiady bez obciążenia', durationSec: 50, target: ['full', 'lower'], desc: 'Płynne przysiady z masą ciała. Otwieraj biodra i rozgrzewaj stawy kolanowe oraz skokowe.' },
+      { id: 'w_march', name: 'Marsz w miejscu z pracą ramion', durationSec: 45, target: ['full', 'lower', 'back_core'], desc: 'Dynamiczny marsz z wysokim unoszeniem kolan i aktywną pracą ramion dla podniesienia tętna.' },
+      { id: 'w_leg_swings', name: 'Wymachy nóg (przód-tył i na boki)', durationSec: 50, target: ['full', 'lower'], desc: 'Oprzyj dłoń o ścianę. Wykonuj kontrolowane wahadłowe wymachy nogą bez szarpania w lędźwiach.' },
+      { id: 'w_hip_hinge', name: 'Hip hinge (zawias biodrowy)', durationSec: 45, target: ['full', 'lower', 'back_core'], desc: 'Dłonie na biodrach, lekko ugięte kolana. Wypychaj biodra w tył z prostymi plecami, przygotowując tył uda.' },
+      { id: 'w_light_row', name: 'Lekkie wiosłowanie hantlami', durationSec: 45, target: ['upper', 'back_core', 'shoulders_arms'], desc: 'Lekkie hantle (3–5 kg) w opadzie tułowia. Aktywacja mięśni międzyłopatkowych i najszerszego grzbietu.' },
+      { id: 'w_torso_rotations', name: 'Rotacje tułowia', durationSec: 45, target: ['full', 'upper', 'back_core'], desc: 'Stań w lekkim rozkroku i wykonuj płynne skręty odcinka piersiowego kręgosłupa ze swobodnym ruchem rąk.' },
+      { id: 'w_hip_mob', name: 'Mobilizacja bioder (90/90 lub wykrok z rotacją)', durationSec: 55, target: ['full', 'lower', 'back_core'], desc: 'Delikatne otwieranie zginaczy bioder i rotacja klatki piersiowej w niskim wykroku.' },
+      { id: 'w_light_kb', name: 'Lekkie ćwiczenia z kettlebell (Halo / Martwy ciąg)', durationSec: 50, target: ['full', 'upper', 'shoulders_arms', 'back_core'], desc: 'Powolne krążenia kettlebell wokół głowy (Halo) oraz lekkie unoszenia dla aktywacji barków i core.' }
+    ];
+
+    const WARMUP_ROUTINES = [
+      { id: 'full', name: 'Całe ciało', badge: '7 min • Uniwersalna', desc: 'Kompleksowe przygotowanie wszystkich stawów i układu krążenia przed treningiem FBW lub obwodowym.' },
+      { id: 'upper', name: 'Górne partie', badge: '6 min • Klatka, Plecy, Barki', desc: 'Mobilizacja obręczy barkowej, odcinka piersiowego oraz aktywacja łopatek z lekkim oporem.' },
+      { id: 'lower', name: 'Dolne partie', badge: '6 min • Nogi i Pośladki', desc: 'Rozgrzanie stawów biodrowych, kolanowych i skokowych oraz aktywacja pośladków przed przysiadami.' },
+      { id: 'shoulders_arms', name: 'Barki i ramiona', badge: '5 min • Stawy ramienne i łokcie', desc: 'Delikatna mobilizacja stożka rotatorów, krążenia i aktywacja z lekkimi hantlami / kettlebell.' },
+      { id: 'back_core', name: 'Plecy i brzuch', badge: '6 min • Kręgosłup i Core', desc: 'Bezpieczne rozruszanie odcinka piersiowego, nauka hip hinge oraz aktywacja mięśni głębokich.' }
+    ];
+
+    /**
+     * =========================================================================
+     * MODULE 5: READY-MADE TRAINING PLANS (8 COMPLETE PLANS + COOLDOWN)
+     * =========================================================================
+     */
+    const COOLDOWN_STEPS = [
+      { name: 'Głębokie oddychanie przeponowe w leżeniu', durationSec: 60, note: 'Wdech nosem 4 sek., wydech ustami 6 sek. Wycisz tętno.' },
+      { name: 'Rozciąganie klatki piersiowej i barków przy ścianie', durationSec: 45, note: 'Po 22 sekundy na stronę bez wywoływania bólu.' },
+      { name: 'Pozycja dziecka (Child’s Pose) – rozluźnienie pleców', durationSec: 60, note: 'Usiądź na piętach, wyciągnij ręce daleko w przód.' },
+      { name: 'Rozciąganie zginaczy bioder i tyłu uda', durationSec: 60, note: 'Delikatne pogłębianie zakresu ruchu bez sprężynowania.' }
+    ];
+
+    const PLANS_DB = [
+      {
+        id: 'plan_fbw',
+        name: 'FBW – Całe ciało',
+        tag: 'Najpopularniejszy',
+        duration: '40–45 min',
+        warmupId: 'full',
+        description: 'Zrównoważony trening angażujący wszystkie główne grupy mięśniowe na jednej sesji. Idealny 2–3 razy w tygodniu.',
+        days: [
+          {
+            label: 'Trening główny FBW',
+            exercises: ['legs_kb_goblet', 'back_db_row', 'shoulders_ohp', 'legs_rdl', 'arms_close_pushup', 'core_dead_bug']
+          }
+        ]
+      },
+      {
+        id: 'plan_upper',
+        name: 'Góra ciała (Upper Body)',
+        tag: 'Siła i sylwetka',
+        duration: '35–45 min',
+        warmupId: 'upper',
+        description: 'Kompleksowe wzmocnienie pleców, barków, ramion oraz mięśni głębokich tułowia.',
+        days: [
+          {
+            label: 'Dzień Góry Ciała',
+            exercises: ['back_single_arm_row', 'shoulders_arnold_press', 'back_renegade_row', 'shoulders_lateral_raise', 'arms_bicep_curl', 'arms_overhead_triceps']
+          }
+        ]
+      },
+      {
+        id: 'plan_lower',
+        name: 'Dół ciała (Lower Body)',
+        tag: 'Nogi i pośladki',
+        duration: '35–45 min',
+        warmupId: 'lower',
+        description: 'Skoncentrowany trening mięśni czworogłowych, dwugłowych, pośladków oraz łydek z hantlami i kettlebell.',
+        days: [
+          {
+            label: 'Dzień Dołu Ciała',
+            exercises: ['legs_db_squat', 'legs_rdl', 'legs_bulgarian', 'legs_sumo_squat', 'legs_calf_raise', 'core_plank']
+          }
+        ]
+      },
+      {
+        id: 'plan_ppl',
+        name: 'Push / Pull / Legs',
+        tag: 'Podział 3-dniowy',
+        duration: '35–45 min',
+        warmupId: 'full',
+        description: 'Klasyczny podział na ruchy wypychające (Push), przyciągające (Pull) oraz trening nóg (Legs).',
+        days: [
+          {
+            label: 'Dzień 1: PUSH (Barki, Triceps, Klatka)',
+            exercises: ['shoulders_ohp', 'arms_close_pushup', 'shoulders_lateral_raise', 'shoulders_front_raise', 'arms_skullcrusher', 'core_plank']
+          },
+          {
+            label: 'Dzień 2: PULL (Plecy, Biceps, Tył barków)',
+            exercises: ['back_db_row', 'back_kb_row', 'shoulders_rear_delt_fly', 'arms_bicep_curl', 'arms_hammer_curl', 'core_dead_bug']
+          },
+          {
+            label: 'Dzień 3: LEGS (Nogi i Brzuch)',
+            exercises: ['legs_kb_goblet', 'legs_rdl', 'legs_lunges', 'legs_calf_raise', 'core_russian_twist', 'core_leg_raises']
+          }
+        ]
+      },
+      {
+        id: 'plan_3x',
+        name: 'Trening 3 razy w tygodniu',
+        tag: 'A / B / C',
+        duration: '40 min',
+        warmupId: 'full',
+        description: 'Trzy zróżnicowane jednostki treningowe zapewniające optymalną regenerację i stały progres siłowy.',
+        days: [
+          {
+            label: 'Trening A (Siła bazowa)',
+            exercises: ['legs_db_squat', 'back_single_arm_row', 'shoulders_kb_single_press', 'arms_hammer_curl', 'core_plank']
+          },
+          {
+            label: 'Trening B (Tył ciała i barki)',
+            exercises: ['back_db_deadlift', 'shoulders_arnold_press', 'back_kb_row', 'arms_overhead_triceps', 'core_russian_twist']
+          },
+          {
+            label: 'Trening C (Jednostronny i Core)',
+            exercises: ['legs_bulgarian', 'back_renegade_row', 'shoulders_lateral_raise', 'arms_concentration_curl', 'core_bicycle_crunch']
+          }
+        ]
+      },
+      {
+        id: 'plan_4x',
+        name: 'Trening 4 razy w tygodniu',
+        tag: 'Góra / Dół x2',
+        duration: '40–45 min',
+        warmupId: 'full',
+        description: 'System Góra/Dół realizowany 4 dni w tygodniu (np. Pon, Wt, Czw, Pt) dla wysokiej objętości treningowej.',
+        days: [
+          {
+            label: 'Dzień 1: Góra A (Siła)',
+            exercises: ['back_db_row', 'shoulders_ohp', 'arms_close_pushup', 'arms_bicep_curl', 'core_plank']
+          },
+          {
+            label: 'Dzień 2: Dół A (Przysiady)',
+            exercises: ['legs_db_squat', 'legs_lunges', 'legs_sumo_squat', 'legs_calf_raise', 'core_leg_raises']
+          },
+          {
+            label: 'Dzień 3: Góra B (Hipertrofia)',
+            exercises: ['back_single_arm_row', 'shoulders_arnold_press', 'shoulders_rear_delt_fly', 'arms_skullcrusher', 'arms_hammer_curl']
+          },
+          {
+            label: 'Dzień 4: Dół B (Martwy ciąg)',
+            exercises: ['legs_rdl', 'legs_kb_goblet', 'legs_bulgarian', 'core_russian_twist', 'core_side_plank']
+          }
+        ]
+      },
+      {
+        id: 'plan_15min',
+        name: 'Krótki trening 15 minut',
+        tag: 'Ekspres • Brak wymówek',
+        duration: '15–18 min',
+        warmupId: 'full',
+        description: 'Skondensowana, dynamiczna sesja całego ciała na dni z ograniczonym czasem. Krótkie przerwy, maksimum efektywności.',
+        days: [
+          {
+            label: 'Ekspres 15 min',
+            exercises: ['legs_kb_goblet', 'back_db_row', 'shoulders_ohp', 'core_mountain_climbers']
+          }
+        ]
+      },
+      {
+        id: 'plan_recovery',
+        name: 'Trening regeneracyjny',
+        tag: 'Mobilność i Core',
+        duration: '20–25 min',
+        warmupId: 'back_core',
+        description: 'Lekka sesja poprawiająca krążenie, stabilizację kręgosłupa i ruchomość bez nadmiernego obciążania układu nerwowego.',
+        days: [
+          {
+            label: 'Regeneracja i Stabilizacja',
+            exercises: ['back_bird_dog', 'back_superman', 'core_dead_bug', 'core_side_plank', 'legs_calf_raise']
+          }
+        ]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * MODULE 6: SAFETY ENGINE, AUDIO BEEPER & HELPERS
+     * =========================================================================
+     */
+    const SafetyEngine = {
+      getExerciseById(id) {
+        return EXERCISES_DB.find(ex => ex.id === id);
+      },
+
+      getEffectiveLevel() {
+        return State.exerciseLevelFilter === 'PROFILE' ? State.profile.level : State.exerciseLevelFilter;
+      },
+
+      /**
+       * Calculates personalized sets, reps and safe starting weight WITHOUT ever forcing
+       * unsafe automatic weight jumps beyond user's available equipment or history.
+       */
+      getPersonalizedPrescription(exercise, forceLevel = null) {
+        const level = forceLevel || State.profile.level;
+        const variant = exercise.variants[level] || exercise.variants.beginner;
+        const record = State.records[exercise.id];
+
+        let sets = Math.max(1, variant.sets + (State.profile.setsModifier || 0));
+        let reps = Math.max(4, variant.reps + (State.profile.repsModifier || 0));
+
+        // Goal adjustments
+        if (State.profile.goal === 'strength') {
+          reps = Math.max(5, Math.round(reps * 0.75));
+        } else if (State.profile.goal === 'conditioning' || State.profile.goal === 'fatloss') {
+          reps = Math.round(reps * 1.15);
+        }
+
+        // Gradual return after break (-20% volume)
+        if (State.profile.returnAfterBreak) {
+          sets = Math.max(2, sets - 1);
+          reps = Math.max(5, Math.round(reps * 0.8));
+        }
+
+        // Weight determination: respect user's last recorded weight if available, else variant default capped by equipment
+        let weightKg = variant.weightKg;
+        if (record && typeof record.lastWeight === 'number') {
+          weightKg = record.lastWeight;
+        }
+        if (State.profile.returnAfterBreak && weightKg > 0) {
+          weightKg = Math.max(2, Math.round((weightKg * 0.8) * 2) / 2);
+        }
+
+        // Cap weight to user's configured equipment limits
+        if (exercise.equipment === 'dumbbells') {
+          if (!State.profile.equipment.dumbbells) weightKg = 0;
+          else weightKg = Math.min(weightKg, State.profile.maxDumbbellKg || 20);
+        } else if (exercise.equipment === 'kettlebell') {
+          if (!State.profile.equipment.kettlebell) weightKg = State.profile.equipment.dumbbells ? Math.min(weightKg, State.profile.maxDumbbellKg) : 0;
+          else weightKg = Math.min(weightKg, State.profile.kettlebellKg || 10);
+        } else {
+          weightKg = 0;
+        }
+
+        const restSec = GOAL_META[State.profile.goal]?.restSec || 75;
+        const injuryWarnings = this.getInjuryWarnings(exercise);
+
+        return {
+          level,
+          variantName: variant.name,
+          variantNote: variant.note,
+          sets,
+          reps,
+          weightKg,
+          restSec,
+          injuryWarnings
+        };
+      },
+
+      getInjuryWarnings(exercise) {
+        if (!State.profile.injuries || State.profile.injuries.length === 0) return [];
+        const matches = (exercise.contraindications || []).filter(code => State.profile.injuries.includes(code));
+        return matches.map(code => ({
+          code,
+          name: INJURY_LABELS[code]?.name || code,
+          tip: INJURY_LABELS[code]?.tip || ''
+        }));
+      }
+    };
+
+    const SoundFX = {
+      ctx: null,
+      beep(freq = 660, duration = 0.16, type = 'sine') {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {
+          // Audio blocked or unavailable
+        }
+      },
+      success() {
+        this.beep(587.33, 0.12);
+        setTimeout(() => this.beep(880, 0.22), 130);
+      }
+    };
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-graphite-800 border-graphite-600 text-white',
+        success: 'bg-graphite-800 border-neon-green text-neon-green',
+        warning: 'bg-graphite-800 border-neon-orange text-neon-orange'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold flex items-center gap-2 max-w-md transition-all duration-300 ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function showConfirm(title, message, onConfirm) {
+      const dialog = document.getElementById('confirm-dialog');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      dialog.classList.remove('hidden');
+
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+      const okBtn = document.getElementById('confirm-ok-btn');
+
+      const cleanup = () => dialog.classList.add('hidden');
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    /**
+     * =========================================================================
+     * MODULE 7: ACTIVE WARMUP PLAYER ENGINE
+     * =========================================================================
+     */
+    const WarmupEngine = {
+      active: false,
+      routine: null,
+      items: [],
+      currentIndex: 0,
+      remainingSec: 0,
+      paused: false,
+      intervalId: null,
+
+      startRoutine(routineId) {
+        const routine = WARMUP_ROUTINES.find(r => r.id === routineId) || WARMUP_ROUTINES[0];
+        const items = WARMUP_ITEMS.filter(item => item.target.includes(routine.id));
+        this.routine = routine;
+        this.items = items;
+        this.currentIndex = 0;
+        this.remainingSec = items[0]?.durationSec || 45;
+        this.paused = false;
+        this.active = true;
+
+        document.getElementById('warmup-player').classList.remove('hidden');
+        this.startTimer();
+        this.render();
+      },
+
+      startTimer() {
+        this.stopTimer();
+        this.intervalId = setInterval(() => {
+          if (!this.active || this.paused) return;
+          if (this.remainingSec > 1) {
+            this.remainingSec--;
+            if (this.remainingSec <= 3) SoundFX.beep(520, 0.08);
+            this.render();
+          } else {
+            SoundFX.success();
+            this.nextStep();
+          }
+        }, 1000);
+      },
+
+      stopTimer() {
+        if (this.intervalId) {
+          clearInterval(this.intervalId);
+          this.intervalId = null;
+        }
+      },
+
+      togglePause() {
+        this.paused = !this.paused;
+        this.render();
+      },
+
+      nextStep() {
+        if (this.currentIndex < this.items.length - 1) {
+          this.currentIndex++;
+          this.remainingSec = this.items[this.currentIndex].durationSec;
+          this.render();
+        } else {
+          this.finish();
+        }
+      },
+
+      finish() {
+        this.stopTimer();
+        this.active = false;
+        document.getElementById('warmup-player').classList.add('hidden');
+        showToast('Rozgrzewka ukończona! Mięśnie i stawy są gotowe do treningu.', 'success');
+      },
+
+      close() {
+        showConfirm('Zakończyć rozgrzewkę?', 'Czy na pewno chcesz przerwać trwającą rozgrzewkę?', () => {
+          this.stopTimer();
+          this.active = false;
+          document.getElementById('warmup-player').classList.add('hidden');
+        });
+      },
+
+      render() {
+        const container = document.getElementById('warmup-player-content');
+        const item = this.items[this.currentIndex];
+        if (!item) return;
+
+        const progressPct = Math.round(((this.currentIndex + 1) / this.items.length) * 100);
+        const totalRemaining = this.items.slice(this.currentIndex).reduce((acc, it, idx) => acc + (idx === 0 ? this.remainingSec : it.durationSec), 0);
+        const minsLeft = Math.floor(totalRemaining / 60);
+        const secsLeft = String(totalRemaining % 60).padStart(2, '0');
+
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-neon-orange">Rozgrzewka • ${this.routine.name}</span>
+                <p class="text-xs text-gray-400">Krok ${this.currentIndex + 1} z ${this.items.length} • Pozostało ~${minsLeft}:${secsLeft}</p>
+              </div>
+              <button onclick="WarmupEngine.close()" class="px-3.5 py-2 rounded-xl bg-graphite-800 border border-graphite-700 text-xs font-bold text-gray-300">
+                Zamknij
+              </button>
+            </div>
+
+            <div class="w-full h-2 bg-graphite-800 rounded-full overflow-hidden">
+              <div class="h-full bg-neon-orange transition-all duration-300" style="width: ${progressPct}%"></div>
+            </div>
+
+            ${IllustrationEngine.renderSVG('swing', 'Dynamiczna mobilizacja i podniesienie tętna')}
+
+            <div class="bg-graphite-800 border border-graphite-700 rounded-3xl p-5 text-center space-y-3">
+              <h2 class="text-xl font-extrabold text-white">${item.name}</h2>
+              <div class="text-5xl font-black tracking-tight ${this.remainingSec <= 5 ? 'text-neon-orange' : 'text-neon-green'}">
+                00:${String(this.remainingSec).padStart(2, '0')}
+              </div>
+              <p class="text-sm text-gray-300 leading-relaxed">${item.desc}</p>
+            </div>
+
+            <div class="bg-graphite-800/60 border border-graphite-700/70 rounded-2xl p-3.5 flex items-start gap-2.5">
+              <span class="text-neon-orange text-base">⚡</span>
+              <p class="text-xs text-gray-300 leading-relaxed">
+                <strong>Zasada rozgrzewki:</strong> Wykonuj ruchy płynnie, bez ciężkich obciążeń i bez doprowadzania mięśni do zmęczenia.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-4">
+            <button onclick="WarmupEngine.togglePause()" class="min-h-[54px] rounded-2xl bg-graphite-800 border border-graphite-700 font-bold text-sm text-white active:scale-95 transition">
+              ${this.paused ? '▶ Wznów' : '⏸ Pauza'}
+            </button>
+            <button onclick="WarmupEngine.nextStep()" class="min-h-[54px] rounded-2xl bg-neon-orange text-graphite-950 font-extrabold text-sm active:scale-95 transition">
+              ${this.currentIndex === this.items.length - 1 ? '✓ Zakończ' : 'Następne →'}
+            </button>
+          </div>
+        `;
+      }
+    };
+
+    /**
+     * =========================================================================
+     * MODULE 8: ACTIVE WORKOUT TRAINER ENGINE (FULL WORKOUT PLAYER)
+     * =========================================================================
+     */
+    const WorkoutEngine = {
+      active: false,
+      session: null,
+      restTimerId: null,
+      elapsedTimerId: null,
+
+      /**
+       * Starts a full workout from a plan or a single custom exercise
+       */
+      startWorkout({ title, planId = null, exerciseIds = [], includeWarmup = false, warmupId = 'full' }) {
+        const items = exerciseIds.map(id => {
+          const ex = SafetyEngine.getExerciseById(id);
+          const presc = SafetyEngine.getPersonalizedPrescription(ex);
+          return {
+            exerciseId: ex.id,
+            targetSets: presc.sets,
+            targetReps: presc.reps,
+            weightKg: presc.weightKg,
+            restSec: presc.restSec,
+            completedSets: [] // { reps: number, weightKg: number }
+          };
+        });
+
+        this.session = {
+          title,
+          planId,
+          startedAt: Date.now(),
+          elapsedSec: 0,
+          phase: includeWarmup ? 'warmup' : 'workout', // warmup | workout | cooldown | summary
+          warmupItems: WARMUP_ITEMS.filter(w => w.target.includes(warmupId)).slice(0, 5),
+          warmupIdx: 0,
+          items,
+          currentExIdx: 0,
+          currentSetNum: 1,
+          currentRepsInput: items[0]?.targetReps || 10,
+          currentWeightInput: items[0]?.weightKg || 0,
+          isResting: false,
+          restRemaining: 0,
+          cooldownIdx: 0,
+          newRecords: []
+        };
+
+        this.active = true;
+        document.getElementById('workout-player').classList.remove('hidden');
+        this.startClocks();
+        this.render();
+      },
+
+      startClocks() {
+        this.stopClocks();
+        this.elapsedTimerId = setInterval(() => {
+          if (!this.active || !this.session || this.session.phase === 'summary') return;
+          this.session.elapsedSec++;
+          if (this.session.isResting) {
+            if (this.session.restRemaining > 1) {
+              this.session.restRemaining--;
+              if (this.session.restRemaining <= 3) SoundFX.beep(600, 0.09);
+            } else {
+              this.session.isResting = false;
+              SoundFX.success();
+              showToast('Koniec przerwy! Czas na kolejną serię.', 'success');
+            }
+          }
+          this.render();
+        }, 1000);
+      },
+
+      stopClocks() {
+        if (this.elapsedTimerId) {
+          clearInterval(this.elapsedTimerId);
+          this.elapsedTimerId = null;
+        }
+      },
+
+      adjustWeight(delta) {
+        const item = this.session.items[this.session.currentExIdx];
+        const ex = SafetyEngine.getExerciseById(item.exerciseId);
+        let maxAllowed = 20;
+        if (ex.equipment === 'kettlebell') maxAllowed = State.profile.kettlebellKg || 10;
+        if (ex.equipment === 'dumbbells') maxAllowed = State.profile.maxDumbbellKg || 20;
+        if (ex.equipment === 'bodyweight') maxAllowed = 20;
+
+        const nextVal = Math.max(0, Math.min(maxAllowed, Math.round((this.session.currentWeightInput + delta) * 2) / 2));
+        this.session.currentWeightInput = nextVal;
+        item.weightKg = nextVal;
+        this.render();
+      },
+
+      adjustReps(delta) {
+        this.session.currentRepsInput = Math.max(1, this.session.currentRepsInput + delta);
+        this.render();
+      },
+
+      completeSet() {
+        const item = this.session.items[this.session.currentExIdx];
+        const repsDone = this.session.currentRepsInput;
+        const weightUsed = this.session.currentWeightInput;
+
+        item.completedSets.push({ reps: repsDone, weightKg: weightUsed });
+        SoundFX.beep(740, 0.14);
+
+        if (this.session.currentSetNum < item.targetSets) {
+          this.session.currentSetNum++;
+          this.session.isResting = true;
+          this.session.restRemaining = item.restSec;
+          this.render();
+        } else {
+          // Exercise completed -> move to next exercise
+          this.nextExercise(true);
+        }
+      },
+
+      skipRest() {
+        this.session.isResting = false;
+        this.session.restRemaining = 0;
+        this.render();
+      },
+
+      addRestTime(sec) {
+        this.session.restRemaining += sec;
+        this.render();
+      },
+
+      nextExercise(fromSetCompletion = false) {
+        this.session.isResting = false;
+        if (this.session.currentExIdx < this.session.items.length - 1) {
+          this.session.currentExIdx++;
+          const nextItem = this.session.items[this.session.currentExIdx];
+          this.session.currentSetNum = 1;
+          this.session.currentRepsInput = nextItem.targetReps;
+          this.session.currentWeightInput = nextItem.weightKg;
+          if (fromSetCompletion) {
+            this.session.isResting = true;
+            this.session.restRemaining = 60;
+          }
+          this.render();
+        } else {
+          // Move to cooldown
+          this.session.phase = 'cooldown';
+          this.session.cooldownIdx = 0;
+          this.render();
+        }
+      },
+
+      skipCurrentExercise() {
+        showConfirm('Pominąć ćwiczenie?', 'Przejdziesz od razu do następnego ćwiczenia w planie.', () => {
+          this.nextExercise(false);
+        });
+      },
+
+      advanceWarmup() {
+        if (this.session.warmupIdx < this.session.warmupItems.length - 1) {
+          this.session.warmupIdx++;
+        } else {
+          this.session.phase = 'workout';
+          const first = this.session.items[0];
+          this.session.currentRepsInput = first?.targetReps || 10;
+          this.session.currentWeightInput = first?.weightKg || 0;
+        }
+        this.render();
+      },
+
+      skipWarmup() {
+        this.session.phase = 'workout';
+        const first = this.session.items[0];
+        this.session.currentRepsInput = first?.targetReps || 10;
+        this.session.currentWeightInput = first?.weightKg || 0;
+        this.render();
+      },
+
+      advanceCooldown() {
+        if (this.session.cooldownIdx < COOLDOWN_STEPS.length - 1) {
+          this.session.cooldownIdx++;
+          this.render();
+        } else {
+          this.finalizeWorkout();
+        }
+      },
+
+      requestEarlyFinish() {
+        showConfirm(
+          'Zakończyć trening teraz?',
+          'Wykonane do tej pory serie i ciężary zostaną zapisane w historii postępów.',
+          () => this.finalizeWorkout()
+        );
+      },
+
+      finalizeWorkout() {
+        this.stopClocks();
+        const s = this.session;
+        let totalSets = 0;
+        let totalReps = 0;
+        let totalVolumeKg = 0;
+        const musclesWorked = {};
+        const newRecords = [];
+
+        s.items.forEach(item => {
+          if (item.completedSets.length === 0) return;
+          const ex = SafetyEngine.getExerciseById(item.exerciseId);
+          musclesWorked[ex.category] = (musclesWorked[ex.category] || 0) + item.completedSets.length;
+
+          let sessionMaxWeight = 0;
+          let sessionMaxReps = 0;
+
+          item.completedSets.forEach(set => {
+            totalSets++;
+            totalReps += set.reps;
+            totalVolumeKg += set.reps * set.weightKg;
+            if (set.weightKg > sessionMaxWeight) sessionMaxWeight = set.weightKg;
+            if (set.reps > sessionMaxReps) sessionMaxReps = set.reps;
+          });
+
+          const prevRec = State.records[ex.id];
+          const isNewWeightRecord = sessionMaxWeight > 0 && (!prevRec || sessionMaxWeight > (prevRec.maxWeight || 0));
+          const isNewRepRecord = sessionMaxWeight === 0 && (!prevRec || sessionMaxReps > (prevRec.maxReps || 0));
+
+          if (isNewWeightRecord || isNewRepRecord) {
+            newRecords.push({
+              exerciseName: ex.name,
+              value: isNewWeightRecord ? `${sessionMaxWeight} kg` : `${sessionMaxReps} powt.`
+            });
+          }
+
+          State.records[ex.id] = {
+            maxWeight: Math.max(sessionMaxWeight, prevRec?.maxWeight || 0),
+            maxReps: Math.max(sessionMaxReps, prevRec?.maxReps || 0),
+            lastWeight: sessionMaxWeight,
+            date: new Date().toISOString()
+          };
+        });
+
+        State.saveRecords();
+
+        const entry = {
+          id: 'w_' + Date.now(),
+          title: s.title,
+          date: new Date().toISOString(),
+          durationSec: Math.max(60, s.elapsedSec),
+          totalSets,
+          totalReps,
+          totalVolumeKg: Math.round(totalVolumeKg),
+          musclesWorked
+        };
+
+        if (totalSets > 0) {
+          State.history.unshift(entry);
+          State.saveHistory();
+        }
+
+        s.summary = { entry, newRecords };
+        s.phase = 'summary';
+        SoundFX.success();
+        this.render();
+      },
+
+      closePlayer() {
+        this.stopClocks();
+        this.active = false;
+        this.session = null;
+        document.getElementById('workout-player').classList.add('hidden');
+        App.render();
+      },
+
+      formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      },
+
+      render() {
+        const container = document.getElementById('workout-player-content');
+        const s = this.session;
+        if (!s) return;
+
+        // 1. WARMUP PHASE INSIDE WORKOUT
+        if (s.phase === 'warmup') {
+          const wItem = s.warmupItems[s.warmupIdx];
+          container.innerHTML = `
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-bold uppercase text-neon-orange">Faza 1/3 • Rozgrzewka</span>
+                  <h2 class="text-base font-extrabold text-white">${s.title}</h2>
+                </div>
+                <span class="text-xs font-mono bg-graphite-800 px-3 py-1.5 rounded-xl border border-graphite-700">${this.formatTime(s.elapsedSec)}</span>
+              </div>
+
+              ${IllustrationEngine.renderSVG('swing', 'Przygotowanie stawów i mięśni')}
+
+              <div class="bg-graphite-800 border border-graphite-700 rounded-3xl p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-neon-orange">Ćwiczenie ${s.warmupIdx + 1}/${s.warmupItems.length}</span>
+                  <span class="text-xs text-gray-400">Czas: ~${wItem.durationSec} sek.</span>
+                </div>
+                <h3 class="text-xl font-extrabold text-white">${wItem.name}</h3>
+                <p class="text-sm text-gray-300 leading-relaxed">${wItem.desc}</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-4">
+              <button onclick="WorkoutEngine.skipWarmup()" class="min-h-[52px] rounded-2xl bg-graphite-800 border border-graphite-700 text-gray-300 font-bold text-sm active:scale-95 transition">
+                Pomiń rozgrzewkę
+              </button>
+              <button onclick="WorkoutEngine.advanceWarmup()" class="min-h-[52px] rounded-2xl bg-neon-orange text-graphite-950 font-extrabold text-sm active:scale-95 transition">
+                ${s.warmupIdx === s.warmupItems.length - 1 ? 'Start treningu →' : 'Następne →'}
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        // 2. COOLDOWN PHASE
+        if (s.phase === 'cooldown') {
+          const cStep = COOLDOWN_STEPS[s.cooldownIdx];
+          container.innerHTML = `
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-bold uppercase text-sky-400">Faza 3/3 • Wyciszenie i rozciąganie</span>
+                  <h2 class="text-base font-extrabold text-white">${s.title}</h2>
+                </div>
+                <span class="text-xs font-mono bg-graphite-800 px-3 py-1.5 rounded-xl border border-graphite-700">${this.formatTime(s.elapsedSec)}</span>
+              </div>
+
+              <div class="bg-graphite-800 border border-graphite-700 rounded-3xl p-6 space-y-4">
+                <span class="inline-block px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-400 text-xs font-bold">
+                  Rozciąganie ${s.cooldownIdx + 1} z ${COOLDOWN_STEPS.length} • ${cStep.durationSec} sek.
+                </span>
+                <h3 class="text-xl font-extrabold text-white">${cStep.name}</h3>
+                <p class="text-sm text-gray-300 leading-relaxed">${cStep.note}</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-4">
+              <button onclick="WorkoutEngine.finalizeWorkout()" class="min-h-[52px] rounded-2xl bg-graphite-800 border border-graphite-700 text-gray-300 font-bold text-sm active:scale-95 transition">
+                Pomiń wyciszenie
+              </button>
+              <button onclick="WorkoutEngine.advanceCooldown()" class="min-h-[52px] rounded-2xl bg-neon-green text-graphite-950 font-extrabold text-sm active:scale-95 transition">
+                ${s.cooldownIdx === COOLDOWN_STEPS.length - 1 ? '✓ Zakończ i zapisz' : 'Następne →'}
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        // 3. SUMMARY PHASE
+        if (s.phase === 'summary') {
+          const { entry, newRecords } = s.summary;
+          container.innerHTML = `
+            <div class="space-y-5">
+              <div class="text-center space-y-2 pt-4">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-neon-green/20 border border-neon-green text-neon-green flex items-center justify-center text-3xl font-black">
+                  ✓
+                </div>
+                <h2 class="text-2xl font-black text-white">Trening ukończony!</h2>
+                <p class="text-sm text-gray-400">${entry.title} • Świetna robota i pełna kontrola techniki.</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4">
+                  <p class="text-xs text-gray-400">Czas treningu</p>
+                  <p class="text-2xl font-black text-white mt-1">${Math.round(entry.durationSec / 60)} min</p>
+                </div>
+                <div class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4">
+                  <p class="text-xs text-gray-400">Wykonane serie</p>
+                  <p class="text-2xl font-black text-neon-green mt-1">${entry.totalSets}</p>
+                </div>
+                <div class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4">
+                  <p class="text-xs text-gray-400">Łączne powtórzenia</p>
+                  <p class="text-2xl font-black text-white mt-1">${entry.totalReps}</p>
+                </div>
+                <div class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4">
+                  <p class="text-xs text-gray-400">Przerzucony tonaż</p>
+                  <p class="text-2xl font-black text-neon-orange mt-1">${entry.totalVolumeKg} kg</p>
+                </div>
+              </div>
+
+              ${newRecords.length > 0 ? `
+                <div class="bg-neon-green/10 border border-neon-green/40 rounded-2xl p-4 space-y-2">
+                  <h3 class="text-sm font-extrabold text-neon-green flex items-center gap-1.5">🏆 Nowe rekordy osobiste!</h3>
+                  <ul class="space-y-1">
+                    ${newRecords.map(r => `<li class="text-xs text-gray-200 flex justify-between"><span>${r.exerciseName}</span><strong class="text-neon-green">${r.value}</strong></li>`).join('')}
+                  </ul>
+                </div>
+              ` : ''}
+
+              <div class="bg-graphite-800/70 border border-graphite-700 rounded-2xl p-4 text-xs text-gray-300 leading-relaxed">
+                <strong>Wskazówka regeneracyjna:</strong> Nawodnij organizm i zadbaj o pełnowartościowy posiłek. Postępy zostały zapisane lokalnie w pamięci urządzenia.
+              </div>
+            </div>
+
+            <button onclick="WorkoutEngine.closePlayer()" class="w-full min-h-[54px] rounded-2xl bg-neon-green text-graphite-950 font-extrabold text-base mt-6 active:scale-95 transition">
+              Powrót do aplikacji
+            </button>
+          `;
+          return;
+        }
+
+        // 4. MAIN WORKOUT PHASE
+        const item = s.items[s.currentExIdx];
+        const ex = SafetyEngine.getExerciseById(item.exerciseId);
+        const presc = SafetyEngine.getPersonalizedPrescription(ex);
+        const overallPct = Math.round(((s.currentExIdx) / s.items.length) * 100);
+
+        container.innerHTML = `
+          <div class="space-y-4">
+            <!-- Top Bar -->
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold text-neon-green">Ćwiczenie ${s.currentExIdx + 1} z ${s.items.length}</span>
+                <h2 class="text-sm font-bold text-gray-300 truncate max-w-[200px]">${s.title}</h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono bg-graphite-800 px-3 py-2 rounded-xl border border-graphite-700 text-gray-200">${this.formatTime(s.elapsedSec)}</span>
+                <button onclick="WorkoutEngine.requestEarlyFinish()" class="px-3 py-2 rounded-xl bg-red-500/15 border border-red-500/40 text-red-400 text-xs font-bold active:scale-95 transition">
+                  Zakończ
+                </button>
+              </div>
+            </div>
+
+            <!-- Overall Progress -->
+            <div class="w-full h-1.5 bg-graphite-800 rounded-full overflow-hidden">
+              <div class="h-full bg-neon-green transition-all duration-300" style="width: ${overallPct}%"></div>
+            </div>
+
+            ${s.isResting ? `
+              <!-- REST TIMER OVERLAY CARD -->
+              <div class="bg-graphite-800 border-2 border-neon-orange rounded-3xl p-6 text-center space-y-4 shadow-xl">
+                <span class="inline-block px-3 py-1 rounded-full bg-neon-orange/15 text-neon-orange text-xs font-extrabold uppercase tracking-wider">
+                  Przerwa między seriami
+                </span>
+                <div class="text-6xl font-black text-white font-mono">
+                  ${this.formatTime(s.restRemaining)}
+                </div>
+                <p class="text-xs text-gray-400">
+                  Następnie: <strong class="text-white">${ex.name}</strong> (Seria ${s.currentSetNum}/${item.targetSets})
+                </p>
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                  <button onclick="WorkoutEngine.addRestTime(15)" class="min-h-[48px] rounded-2xl bg-graphite-700 text-white font-bold text-sm active:scale-95 transition">
+                    +15 sek.
+                  </button>
+                  <button onclick="WorkoutEngine.skipRest()" class="min-h-[48px] rounded-2xl bg-neon-orange text-graphite-950 font-extrabold text-sm active:scale-95 transition">
+                    Pomiń przerwę →
+                  </button>
+                </div>
+              </div>
+            ` : `
+              <!-- ACTIVE EXERCISE CARD -->
+              ${IllustrationEngine.renderSVG(ex.animType, ex.musclesPrimary)}
+
+              <div class="bg-graphite-800 border border-graphite-700 rounded-3xl p-4 space-y-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-neon-orange">${EXERCISE_CATEGORIES[ex.category].label} • ${presc.variantName}</span>
+                    <h3 class="text-xl font-black text-white mt-0.5">${ex.name}</h3>
+                  </div>
+                  <button onclick="App.openExerciseModal('${ex.id}')" class="px-3 py-2 rounded-xl bg-graphite-700 text-xs font-bold text-gray-200 shrink-0">
+                    Technika
+                  </button>
+                </div>
+
+                ${presc.injuryWarnings.length > 0 ? `
+                  <div class="p-3 rounded-2xl bg-red-500/10 border border-red-500/30 text-xs text-red-300 space-y-1">
+                    <p class="font-bold">⚠️ Uwaga na Twoje ograniczenia (${presc.injuryWarnings.map(w => w.name).join(', ')}):</p>
+                    <p>${presc.injuryWarnings[0].tip}</p>
+                  </div>
+                ` : ''}
+
+                <!-- Set Counter Badge -->
+                <div class="flex items-center justify-between bg-graphite-900/90 rounded-2xl p-3 border border-graphite-700/80">
+                  <span class="text-xs font-semibold text-gray-400">Aktualna seria</span>
+                  <div class="flex items-center gap-1.5">
+                    ${Array.from({ length: item.targetSets }).map((_, idx) => {
+                      const done = idx < item.completedSets.length;
+                      const current = idx === item.completedSets.length;
+                      return `<span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold ${
+                        done ? 'bg-neon-green text-graphite-950' : current ? 'bg-neon-orange text-graphite-950 ring-2 ring-neon-orange/40' : 'bg-graphite-800 text-gray-500'
+                      }">${idx + 1}</span>`;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <!-- Weight & Reps Controls -->
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="bg-graphite-900/90 rounded-2xl p-3 border border-graphite-700/80 text-center space-y-2">
+                    <span class="text-[11px] font-semibold text-gray-400 block">Ciężar (kg)</span>
+                    <div class="flex items-center justify-between">
+                      <button onclick="WorkoutEngine.adjustWeight(-1)" class="w-10 h-10 rounded-xl bg-graphite-700 text-white font-black text-lg active:scale-90 transition">-</button>
+                      <span class="text-xl font-black text-white">${this.session.currentWeightInput} <span class="text-xs font-normal text-gray-400">kg</span></span>
+                      <button onclick="WorkoutEngine.adjustWeight(1)" class="w-10 h-10 rounded-xl bg-graphite-700 text-white font-black text-lg active:scale-90 transition">+</button>
+                    </div>
+                  </div>
+
+                  <div class="bg-graphite-900/90 rounded-2xl p-3 border border-graphite-700/80 text-center space-y-2">
+                    <span class="text-[11px] font-semibold text-gray-400 block">${ex.id.includes('plank') ? 'Czas (sek.)' : 'Powtórzenia'}</span>
+                    <div class="flex items-center justify-between">
+                      <button onclick="WorkoutEngine.adjustReps(-1)" class="w-10 h-10 rounded-xl bg-graphite-700 text-white font-black text-lg active:scale-90 transition">-</button>
+                      <span class="text-xl font-black text-neon-green">${this.session.currentRepsInput}</span>
+                      <button onclick="WorkoutEngine.adjustReps(1)" class="w-10 h-10 rounded-xl bg-graphite-700 text-white font-black text-lg active:scale-90 transition">+</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="text-xs text-gray-400 bg-graphite-900/60 rounded-xl p-2.5 flex items-center justify-between">
+                  <span>🌬️ ${ex.breathing.split('.')[0]}.</span>
+                </div>
+              </div>
+            `}
+          </div>
+
+          <!-- Bottom Action Buttons -->
+          <div class="space-y-2.5 pt-4">
+            ${!s.isResting ? `
+              <button onclick="WorkoutEngine.completeSet()" class="w-full min-h-[56px] rounded-2xl bg-neon-green text-graphite-950 font-black text-base shadow-lg shadow-neon-green/20 active:scale-95 transition">
+                ✓ Zakończ serię ${s.currentSetNum} z ${item.targetSets}
+              </button>
+            ` : ''}
+            <div class="grid grid-cols-2 gap-3">
+              <button onclick="WorkoutEngine.skipCurrentExercise()" class="min-h-[48px] rounded-2xl bg-graphite-800 border border-graphite-700 text-gray-300 font-bold text-xs active:scale-95 transition">
+                Pomiń ćwiczenie
+              </button>
+              <button onclick="WorkoutEngine.nextExercise(false)" class="min-h-[48px] rounded-2xl bg-graphite-800 border border-graphite-700 text-white font-bold text-xs active:scale-95 transition">
+                Następne ćwiczenie →
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    /**
+     * =========================================================================
+     * MODULE 9: PROGRESS ANALYTICS & SVG CHARTS
+     * =========================================================================
+     */
+    const AnalyticsEngine = {
+      getStats() {
+        const totalWorkouts = State.history.length;
+        const totalSets = State.history.reduce((s, w) => s + (w.totalSets || 0), 0);
+        const totalReps = State.history.reduce((s, w) => s + (w.totalReps || 0), 0);
+        const totalVolume = State.history.reduce((s, w) => s + (w.totalVolumeKg || 0), 0);
+
+        const muscleSets = { NOGI: 0, RAMIONA: 0, BARKI: 0, BRZUCH: 0, PLECY: 0 };
+        State.history.forEach(w => {
+          if (w.musclesWorked) {
+            Object.entries(w.musclesWorked).forEach(([cat, count]) => {
+              if (muscleSets[cat] !== undefined) muscleSets[cat] += count;
+            });
+          }
+        });
+
+        // Workouts in last 7 days
+        const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+        const thisWeekCount = State.history.filter(w => new Date(w.date).getTime() >= weekAgo).length;
+
+        return { totalWorkouts, totalSets, totalReps, totalVolume, muscleSets, thisWeekCount };
+      },
+
+      renderProgressChartSVG() {
+        const recent = [...State.history].slice(0, 8).reverse();
+        if (recent.length < 2) {
+          return `
+            <div class="h-36 rounded-2xl bg-graphite-900/80 border border-graphite-700/70 flex flex-col items-center justify-center p-4 text-center">
+              <p class="text-xs font-semibold text-gray-300">Wykres progresu objętości</p>
+              <p class="text-[11px] text-gray-500 mt-1">Ukończ minimum 2 treningi, aby zobaczyć trend obciążenia.</p>
+            </div>
+          `;
+        }
+
+        const values = recent.map(w => w.totalVolumeKg > 0 ? w.totalVolumeKg : w.totalReps * 5);
+        const maxVal = Math.max(...values, 10);
+        const width = 320;
+        const height = 110;
+        const padX = 18;
+        const padY = 16;
+
+        const points = values.map((v, idx) => {
+          const x = padX + (idx / (values.length - 1)) * (width - padX * 2);
+          const y = height - padY - (v / maxVal) * (height - padY * 2);
+          return `${x},${y}`;
+        });
+
+        return `
+          <div class="bg-graphite-900/90 border border-graphite-700/70 rounded-2xl p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-gray-300">Trend objętości (ostatnie ${recent.length} sesji)</span>
+              <span class="text-[11px] text-neon-green font-bold">Max: ${maxVal} kg</span>
+            </div>
+            <svg viewBox="0 0 ${width} ${height}" class="w-full h-28 overflow-visible">
+              <defs>
+                <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#22C55E" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#22C55E" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <polygon points="${padX},${height - padY} ${points.join(' ')} ${width - padX},${height - padY}" fill="url(#chartGrad)" />
+              <polyline fill="none" stroke="#22C55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${points.join(' ')}" />
+              ${values.map((v, idx) => {
+                const [cx, cy] = points[idx].split(',');
+                return `<circle cx="${cx}" cy="${cy}" r="4" fill="#111318" stroke="#22C55E" stroke-width="2.5"/>`;
+              }).join('')}
+            </svg>
+          </div>
+        `;
+      },
+
+      renderActivityCalendar() {
+        const days = [];
+        const activeDates = new Set(State.history.map(w => w.date.slice(0, 10)));
+        const dayNames = ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb'];
+
+        for (let i = 13; i >= 0; i--) {
+          const d = new Date(Date.now() - i * 86400000);
+          const iso = d.toISOString().slice(0, 10);
+          days.push({
+            label: dayNames[d.getDay()],
+            num: d.getDate(),
+            active: activeDates.has(iso),
+            isToday: i === 0
+          });
+        }
+
+        return `
+          <div class="grid grid-cols-7 gap-1.5">
+            ${days.map(d => `
+              <div class="flex flex-col items-center justify-center py-2 rounded-xl border ${
+                d.active
+                  ? 'bg-neon-green/20 border-neon-green text-neon-green'
+                  : d.isToday
+                    ? 'bg-graphite-700/70 border-neon-orange/60 text-white'
+                    : 'bg-graphite-900/70 border-graphite-800 text-gray-500'
+              }">
+                <span class="text-[10px] font-semibold">${d.label}</span>
+                <span class="text-xs font-extrabold mt-0.5">${d.num}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    };
+
+    /**
+     * =========================================================================
+     * MODULE 10: PWA OFFLINE ENGINE (DYNAMIC MANIFEST, SW & FILE EXPORT)
+     * =========================================================================
+     */
+    const PWAEngine = {
+      deferredPrompt: null,
+
+      getManifestObject() {
+        return {
+          name: 'IronBody – Trening w domu',
+          short_name: 'IronBody',
+          description: 'Osobisty trener offline do ćwiczeń w domu (hantle do 20 kg, kettlebell 10 kg, masa ciała).',
+          start_url: './index.html',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#111318',
+          theme_color: '#111318',
+          icons: [
+            {
+              src: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#111318"/><rect x="16" y="16" width="160" height="160" rx="34" fill="#22C55E"/><path d="M56 60v72M136 60v72M36 76v40M156 76v40M56 96h80" stroke="#111318" stroke-width="14" stroke-linecap="round"/></svg>'),
+              sizes: '192x192',
+              type: 'image/svg+xml'
+            },
+            {
+              src: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#111318"/><rect x="36" y="36" width="440" height="440" rx="90" fill="#22C55E"/><path d="M148 160v192M364 160v192M96 204v104M416 204v104M148 256h216" stroke="#111318" stroke-width="36" stroke-linecap="round"/></svg>'),
+              sizes: '512x512',
+              type: 'image/svg+xml'
+            }
+          ]
+        };
+      },
+
+      getServiceWorkerCode() {
+        return `
+const CACHE_NAME = 'ironbody-offline-v1';
+const ASSETS = ['./', './index.html'];
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).catch(() => {})
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    caches.match(event.request).then(cached => {
+      return cached || fetch(event.request).then(response => {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy)).catch(() => {});
+        return response;
+      }).catch(() => cached);
+    })
+  );
+});
+        `.trim();
+      },
+
+      init() {
+        try {
+          const manifestBlob = new Blob([JSON.stringify(this.getManifestObject(), null, 2)], { type: 'application/manifest+json' });
+          const manifestURL = URL.createObjectURL(manifestBlob);
+          document.getElementById('pwa-manifest-link').setAttribute('href', manifestURL);
+
+          if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+            const swBlob = new Blob([this.getServiceWorkerCode()], { type: 'application/javascript' });
+            const swURL = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swURL).catch(() => {});
+          }
+        } catch (e) {
+          // Blob SW fallback in sandboxed preview
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          this.deferredPrompt = e;
+          const btn = document.getElementById('header-install-btn');
+          if (btn) btn.classList.remove('hidden');
+        });
+      },
+
+      async promptInstall() {
+        if (this.deferredPrompt) {
+          this.deferredPrompt.prompt();
+          await this.deferredPrompt.userChoice;
+          this.deferredPrompt = null;
+          document.getElementById('header-install-btn')?.classList.add('hidden');
+        } else {
+          showToast('W przeglądarce Chrome na Androidzie otwórz menu (⋮) i wybierz „Dodaj do ekranu głównego”.', 'info');
+        }
+      },
+
+      downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Pobrano plik: ${filename}`, 'success');
+      },
+
+      exportPWABundle() {
+        this.downloadFile('manifest.json', JSON.stringify(this.getManifestObject(), null, 2), 'application/json');
+        setTimeout(() => {
+          this.downloadFile('sw.js', this.getServiceWorkerCode(), 'application/javascript');
+        }, 350);
+      },
+
+      exportBackupJSON() {
+        const payload = {
+          app: 'IronBody',
+          exportedAt: new Date().toISOString(),
+          profile: State.profile,
+          history: State.history,
+          records: State.records
+        };
+        this.downloadFile(`ironbody-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(payload, null, 2), 'application/json');
+      }
+    };
+
+    /**
+     * =========================================================================
+     * MODULE 11: MAIN UI CONTROLLER & VIEW RENDERERS
+     * =========================================================================
+     */
+    const App = {
+      init() {
+        State.init();
+        PWAEngine.init();
+        this.navigate('home');
+      },
+
+      navigate(tab) {
+        State.currentTab = tab;
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const isActive = btn.dataset.nav === tab;
+          btn.classList.toggle('text-neon-green', isActive);
+          btn.classList.toggle('text-gray-400', !isActive);
+        });
+        this.render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      render() {
+        const main = document.getElementById('app-main');
+        switch (State.currentTab) {
+          case 'home':
+            main.innerHTML = this.renderHomeView();
+            break;
+          case 'exercises':
+            main.innerHTML = this.renderExercisesView();
+            break;
+          case 'plans':
+            main.innerHTML = this.renderPlansView();
+            break;
+          case 'warmup':
+            main.innerHTML = this.renderWarmupView();
+            break;
+          case 'progress':
+            main.innerHTML = this.renderProgressView();
+            break;
+          case 'profile':
+            main.innerHTML = this.renderProfileView();
+            break;
+        }
+      },
+
+      // -------------------- VIEW 1: HOME DASHBOARD --------------------
+      renderHomeView() {
+        const stats = AnalyticsEngine.getStats();
+        const levelInfo = LEVEL_META[State.profile.level];
+        const goalInfo = GOAL_META[State.profile.goal];
+        const recommendedPlan = PLANS_DB.find(p =>
+          State.profile.sessionDuration <= 20 ? p.id === 'plan_15min' :
+          State.profile.daysPerWeek === 4 ? p.id === 'plan_4x' :
+          State.profile.daysPerWeek === 3 ? p.id === 'plan_3x' : p.id === 'plan_fbw'
+        ) || PLANS_DB[0];
+
+        return `
+          <!-- Hero Quick Start Card -->
+          <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-graphite-800 via-graphite-850 to-graphite-950 border border-graphite-700 p-5 shadow-xl">
+            <div class="flex items-start justify-between gap-3">
+              <div class="space-y-1.5">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${levelInfo.badge}">
+                  Poziom: ${levelInfo.label}
+                </span>
+                <h2 class="text-2xl font-black text-white tracking-tight">Gotowy na trening?</h2>
+                <p class="text-xs text-gray-400">Cel: <strong class="text-gray-200">${goalInfo.label}</strong> • ${State.profile.daysPerWeek} dni/tydz.</p>
+              </div>
+              <div class="text-right">
+                <span class="text-2xl font-black text-neon-green">${stats.thisWeekCount}/${State.profile.daysPerWeek}</span>
+                <span class="block text-[10px] text-gray-400 uppercase font-bold">Ten tydzień</span>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-graphite-700/70 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[11px] uppercase font-bold text-neon-orange">Rekomendowany plan</span>
+                  <h3 class="text-base font-extrabold text-white">${recommendedPlan.name}</h3>
+                  <p class="text-xs text-gray-400">${recommendedPlan.days[0].label} • ${recommendedPlan.duration}</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="App.openPlanModal('${recommendedPlan.id}')" class="min-h-[48px] rounded-2xl bg-graphite-700 text-white font-bold text-xs active:scale-95 transition">
+                  Podgląd planu
+                </button>
+                <button onclick="WorkoutEngine.startWorkout({ title: '${recommendedPlan.name}', planId: '${recommendedPlan.id}', exerciseIds: ${JSON.stringify(recommendedPlan.days[0].exercises).replace(/"/g, '&quot;')}, includeWarmup: true, warmupId: '${recommendedPlan.warmupId}' })" class="min-h-[48px] rounded-2xl bg-neon-green text-graphite-950 font-black text-xs shadow-lg shadow-neon-green/20 active:scale-95 transition">
+                  ▶ Start z rozgrzewką
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Safety & Injury Status Banner -->
+          ${State.profile.injuries.length > 0 || State.profile.returnAfterBreak ? `
+            <section class="rounded-2xl bg-neon-orange/10 border border-neon-orange/40 p-4 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-neon-orange">🛡️ Aktywny tryb ochrony i bezpieczeństwa</span>
+                <button onclick="App.navigate('profile')" class="text-[11px] underline text-gray-300">Edytuj</button>
+              </div>
+              ${State.profile.returnAfterBreak ? `<p class="text-xs text-gray-200">• <strong>Powrót po przerwie:</strong> Objętość i obciążenie zmniejszone o 20% dla bezpiecznej adaptacji.</p>` : ''}
+              ${State.profile.injuries.length > 0 ? `<p class="text-xs text-gray-200">• <strong>Ograniczenia:</strong> ${State.profile.injuries.map(c => INJURY_LABELS[c]?.name).join(', ')} – aplikacja wyświetli ostrzeżenia przy wrażliwych ćwiczeniach.</p>` : ''}
+            </section>
+          ` : ''}
+
+          <!-- Quick Stats Grid -->
+          <section class="grid grid-cols-3 gap-2.5">
+            <div class="bg-graphite-800 border border-graphite-700 rounded-2xl p-3.5 text-center">
+              <span class="text-xl font-black text-white">${stats.totalWorkouts}</span>
+              <span class="block text-[11px] text-gray-400 mt-0.5">Treningi</span>
+            </div>
+            <div class="bg-graphite-800 border border-graphite-700 rounded-2xl p-3.5 text-center">
+              <span class="text-xl font-black text-neon-green">${stats.totalSets}</span>
+              <span class="block text-[11px] text-gray-400 mt-0.5">Serie</span>
+            </div>
+            <div class="bg-graphite-800 border border-graphite-700 rounded-2xl p-3.5 text-center">
+              <span class="text-xl font-black text-neon-orange">${stats.totalVolume}</span>
+              <span class="block text-[11px] text-gray-400 mt-0.5">Tonaż (kg)</span>
+            </div>
+          </section>
+
+          <!-- Quick Warmup & Equipment Summary -->
+          <section class="grid grid-cols-2 gap-3">
+            <button onclick="WarmupEngine.startRoutine('full')" class="bg-graphite-800 border border-graphite-700 hover:border-neon-orange/60 rounded-2xl p-4 text-left space-y-2 active:scale-95 transition">
+              <div class="w-9 h-9 rounded-xl bg-neon-orange/15 text-neon-orange flex items-center justify-center font-bold">🔥</div>
+              <div>
+                <h3 class="text-sm font-extrabold text-white">Szybka rozgrzewka</h3>
+                <p class="text-[11px] text-gray-400 mt-0.5">7 min • Całe ciało z timerem</p>
+              </div>
+            </button>
+
+            <button onclick="App.navigate('exercises')" class="bg-graphite-800 border border-graphite-700 hover:border-neon-green/60 rounded-2xl p-4 text-left space-y-2 active:scale-95 transition">
+              <div class="w-9 h-9 rounded-xl bg-neon-green/15 text-neon-green flex items-center justify-center font-bold">💪</div>
+              <div>
+                <h3 class="text-sm font-extrabold text-white">35 ćwiczeń</h3>
+                <p class="text-[11px] text-gray-400 mt-0.5">5 partii • 3 poziomy trudności</p>
+              </div>
+            </button>
+          </section>
+
+          <!-- Equipment Card -->
+          <section class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-400">Twój dostępny sprzęt</h3>
+              <button onclick="App.navigate('profile')" class="text-xs font-semibold text-neon-green">Zmień</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${State.profile.equipment.dumbbells ? `<span class="px-3 py-1.5 rounded-xl bg-graphite-900 border border-graphite-700 text-xs font-semibold text-gray-200">🏋️ Hantle do ${State.profile.maxDumbbellKg} kg</span>` : ''}
+              ${State.profile.equipment.kettlebell ? `<span class="px-3 py-1.5 rounded-xl bg-graphite-900 border border-graphite-700 text-xs font-semibold text-gray-200">🔔 Kettlebell ${State.profile.kettlebellKg} kg</span>` : ''}
+              ${State.profile.equipment.bodyweight ? `<span class="px-3 py-1.5 rounded-xl bg-graphite-900 border border-graphite-700 text-xs font-semibold text-gray-200">🤸 Masa własnego ciała</span>` : ''}
+            </div>
+          </section>
+
+          <!-- Technique & Safety Reminder -->
+          <section class="bg-graphite-800/60 border border-graphite-700/70 rounded-2xl p-4 space-y-1.5">
+            <h3 class="text-xs font-extrabold text-gray-200">Zasada IronBody: Technika ponad ciężar</h3>
+            <p class="text-xs text-gray-400 leading-relaxed">
+              Zawsze kontroluj fazę opuszczania ciężaru i pełen zakres ruchu. W przypadku ostrego bólu stawowego przerwij ćwiczenie i wybierz łatwiejszy wariant.
+            </p>
+          </section>
+        `;
+      },
+
+      // -------------------- VIEW 2: EXERCISE LIBRARY --------------------
+      renderExercisesView() {
+        const activeLevel = SafetyEngine.getEffectiveLevel();
+        const filtered = EXERCISES_DB.filter(ex => {
+          const catMatch = State.exerciseCategoryFilter === 'ALL' || ex.category === State.exerciseCategoryFilter;
+          const q = State.exerciseSearch.trim().toLowerCase();
+          const searchMatch = !q || ex.name.toLowerCase().includes(q) || ex.musclesPrimary.toLowerCase().includes(q);
+          return catMatch && searchMatch;
+        });
+
+        const cats = [
+          { id: 'ALL', label: `Wszystkie (${EXERCISES_DB.length})` },
+          ...Object.values(EXERCISE_CATEGORIES).map(c => ({
+            id: c.id,
+            label: `${c.label} (${EXERCISES_DB.filter(e => e.category === c.id).length})`
+          }))
+        ];
+
+        return `
+          <div class="space-y-4">
+            <div>
+              <h2 class="text-xl font-black text-white">Biblioteka ćwiczeń</h2>
+              <p class="text-xs text-gray-400 mt-0.5">Każde ćwiczenie posiada 3 poziomy trudności, animację oraz wskazówki bezpieczeństwa.</p>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="relative">
+              <input
+                type="text"
+                value="${State.exerciseSearch}"
+                oninput="State.exerciseSearch = this.value; App.render();"
+                placeholder="Szukaj ćwiczenia lub partii mięśniowej..."
+                class="w-full min-h-[48px] pl-10 pr-4 rounded-2xl bg-graphite-800 border border-graphite-700 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-neon-green"
+              />
+              <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            </div>
+
+            <!-- Category Horizontal Pills -->
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${cats.map(c => `
+                <button onclick="State.exerciseCategoryFilter = '${c.id}'; App.render();" class="shrink-0 px-3.5 py-2.5 rounded-xl text-xs font-bold border transition active:scale-95 ${
+                  State.exerciseCategoryFilter === c.id
+                    ? 'bg-neon-green text-graphite-950 border-neon-green'
+                    : 'bg-graphite-800 text-gray-300 border-graphite-700'
+                }">
+                  ${c.label}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Difficulty Selector -->
+            <div class="grid grid-cols-4 gap-1.5 bg-graphite-850 p-1.5 rounded-2xl border border-graphite-700">
+              ${[
+                { id: 'PROFILE', label: 'Mój poziom' },
+                { id: 'beginner', label: 'Początk.' },
+                { id: 'intermediate', label: 'Średni' },
+                { id: 'advanced', label: 'Zaawans.' }
+              ].map(lvl => `
+                <button onclick="State.exerciseLevelFilter = '${lvl.id}'; App.render();" class="py-2 rounded-xl text-[11px] font-bold transition ${
+                  State.exerciseLevelFilter === lvl.id ? 'bg-graphite-700 text-neon-green shadow' : 'text-gray-400'
+                }">
+                  ${lvl.label}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Exercise Cards List -->
+            <div class="space-y-3">
+              ${filtered.map(ex => {
+                const presc = SafetyEngine.getPersonalizedPrescription(ex, activeLevel);
+                const hasWarning = presc.injuryWarnings.length > 0;
+                return `
+                  <div onclick="App.openExerciseModal('${ex.id}')" class="bg-graphite-800 border ${hasWarning ? 'border-neon-orange/50' : 'border-graphite-700'} rounded-2xl p-4 space-y-2.5 active:scale-[0.99] transition cursor-pointer">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-graphite-900 ${EXERCISE_CATEGORIES[ex.category].color}">
+                            ${EXERCISE_CATEGORIES[ex.category].label}
+                          </span>
+                          <span class="text-[11px] text-gray-400">${ex.equipmentLabel}</span>
+                        </div>
+                        <h3 class="text-base font-extrabold text-white mt-1">${ex.name}</h3>
+                      </div>
+                      <span class="px-2.5 py-1 rounded-xl bg-graphite-900 border border-graphite-700 text-xs font-extrabold text-neon-green shrink-0">
+                        ${presc.sets}×${presc.reps} ${presc.weightKg > 0 ? `• ${presc.weightKg}kg` : ''}
+                      </span>
+                    </div>
+
+                    <p class="text-xs text-gray-400 line-clamp-1">🎯 ${ex.musclesPrimary}</p>
+
+                    <div class="flex items-center justify-between pt-1 border-t border-graphite-700/60">
+                      <span class="text-[11px] text-gray-300 font-medium">Wariant: <strong class="text-white">${presc.variantName}</strong></span>
+                      ${hasWarning ? `<span class="text-[11px] font-bold text-neon-orange">⚠️ Uwaga: ${presc.injuryWarnings[0].name}</span>` : `<span class="text-[11px] font-bold text-neon-green">Szczegóły →</span>`}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      openExerciseModal(exerciseId, selectedLevel = null) {
+        const ex = SafetyEngine.getExerciseById(exerciseId);
+        if (!ex) return;
+        const level = selectedLevel || SafetyEngine.getEffectiveLevel();
+        const presc = SafetyEngine.getPersonalizedPrescription(ex, level);
+        const record = State.records[ex.id];
+
+        const modal = document.getElementById('exercise-modal');
+        const content = document.getElementById('exercise-modal-content');
+
+        content.innerHTML = `
+          <div class="p-5 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold uppercase text-neon-green">${EXERCISE_CATEGORIES[ex.category].label} • ${ex.equipmentLabel}</span>
+                <h2 class="text-xl font-black text-white mt-0.5">${ex.name}</h2>
+              </div>
+              <button onclick="App.closeExerciseModal()" class="w-10 h-10 rounded-xl bg-graphite-700 text-gray-200 font-bold flex items-center justify-center shrink-0">✕</button>
+            </div>
+
+            ${IllustrationEngine.renderSVG(ex.animType, ex.musclesPrimary)}
+
+            <!-- Difficulty Switcher Inside Modal -->
+            <div class="grid grid-cols-3 gap-2 bg-graphite-900 p-1.5 rounded-2xl border border-graphite-700">
+              ${['beginner', 'intermediate', 'advanced'].map(lvl => `
+                <button onclick="App.openExerciseModal('${ex.id}', '${lvl}')" class="py-2.5 rounded-xl text-xs font-extrabold transition ${
+                  level === lvl ? 'bg-neon-green text-graphite-950' : 'text-gray-400'
+                }">
+                  ${LEVEL_META[lvl].label}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Variant Prescription Box -->
+            <div class="bg-graphite-900 border border-graphite-700 rounded-2xl p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-neon-orange">Wybrany wariant</span>
+                ${record ? `<span class="text-[11px] font-bold text-neon-green">Rekord: ${record.maxWeight > 0 ? record.maxWeight + ' kg' : record.maxReps + ' powt.'}</span>` : ''}
+              </div>
+              <p class="text-sm font-extrabold text-white">${presc.variantName}</p>
+              <p class="text-xs text-gray-300">${presc.variantNote}</p>
+              <div class="grid grid-cols-3 gap-2 pt-2">
+                <div class="bg-graphite-800 rounded-xl p-2.5 text-center">
+                  <span class="text-[10px] text-gray-400 block">Serie</span>
+                  <strong class="text-sm text-white">${presc.sets}</strong>
+                </div>
+                <div class="bg-graphite-800 rounded-xl p-2.5 text-center">
+                  <span class="text-[10px] text-gray-400 block">${ex.id.includes('plank') ? 'Czas (sek.)' : 'Powtórzenia'}</span>
+                  <strong class="text-sm text-neon-green">${presc.reps}</strong>
+                </div>
+                <div class="bg-graphite-800 rounded-xl p-2.5 text-center">
+                  <span class="text-[10px] text-gray-400 block">Zalecany ciężar</span>
+                  <strong class="text-sm text-neon-orange">${presc.weightKg > 0 ? presc.weightKg + ' kg' : 'Masa ciała'}</strong>
+                </div>
+              </div>
+            </div>
+
+            ${presc.injuryWarnings.length > 0 ? `
+              <div class="p-3.5 rounded-2xl bg-red-500/15 border border-red-500/40 text-xs text-red-200 space-y-1">
+                <p class="font-extrabold">⚠️ Ostrzeżenie zdrowotne (Twój profil):</p>
+                ${presc.injuryWarnings.map(w => `<p>• <strong>${w.name}:</strong> ${w.tip}</p>`).join('')}
+              </div>
+            ` : ''}
+
+            <!-- Muscles -->
+            <div class="bg-graphite-900/70 rounded-2xl p-3.5 space-y-1.5 text-xs">
+              <p class="text-gray-200"><strong class="text-neon-green">Mięśnie główne:</strong> ${ex.musclesPrimary}</p>
+              <p class="text-gray-400"><strong class="text-gray-300">Mięśnie pomocnicze:</strong> ${ex.musclesSecondary}</p>
+            </div>
+
+            <!-- Step-by-step -->
+            <div class="space-y-2">
+              <h3 class="text-sm font-extrabold text-white">Instrukcja wykonania krok po kroku</h3>
+              <ol class="space-y-2">
+                ${ex.steps.map((step, i) => `
+                  <li class="flex gap-2.5 text-xs text-gray-300 leading-relaxed">
+                    <span class="w-5 h-5 rounded-full bg-graphite-700 text-neon-green font-bold flex items-center justify-center shrink-0 text-[11px]">${i + 1}</span>
+                    <span>${step}</span>
+                  </li>
+                `).join('')}
+              </ol>
+            </div>
+
+            <!-- Breathing & Mistakes -->
+            <div class="grid grid-cols-1 gap-3">
+              <div class="bg-sky-500/10 border border-sky-500/30 rounded-2xl p-3.5 text-xs text-sky-200">
+                <strong class="block text-sky-400 mb-1">🌬️ Oddychanie</strong>
+                ${ex.breathing}
+              </div>
+              <div class="bg-neon-orange/10 border border-neon-orange/30 rounded-2xl p-3.5 text-xs text-orange-200 space-y-1">
+                <strong class="block text-neon-orange">❌ Najczęstsze błędy</strong>
+                <ul class="list-disc pl-4 space-y-0.5">
+                  ${ex.mistakes.map(m => `<li>${m}</li>`).join('')}
+                </ul>
+              </div>
+              <div class="bg-graphite-900 border border-graphite-700 rounded-2xl p-3.5 text-xs text-gray-300">
+                <strong class="block text-white mb-1">🛡️ Przeciwwskazania i bezpieczeństwo</strong>
+                ${ex.safetyNote}
+              </div>
+            </div>
+
+            <!-- Start Single Exercise Workout Button -->
+            <button onclick="App.closeExerciseModal(); WorkoutEngine.startWorkout({ title: '${ex.name}', exerciseIds: ['${ex.id}'], includeWarmup: false });" class="w-full min-h-[52px] rounded-2xl bg-neon-green text-graphite-950 font-black text-sm shadow-lg active:scale-95 transition">
+              ▶ Trenuj to ćwiczenie teraz
+            </button>
+          </div>
+        `;
+
+        modal.classList.remove('hidden');
+      },
+
+      closeExerciseModal() {
+        document.getElementById('exercise-modal').classList.add('hidden');
+      },
+
+      // -------------------- VIEW 3: TRAINING PLANS --------------------
+      renderPlansView() {
+        return `
+          <div class="space-y-4">
+            <div>
+              <h2 class="text-xl font-black text-white">Gotowe plany treningowe</h2>
+              <p class="text-xs text-gray-400 mt-0.5">8 sprawdzonych planów dopasowanych do hantli do 20 kg, kettlebell 10 kg i masy ciała.</p>
+            </div>
+
+            <div class="space-y-3">
+              ${PLANS_DB.map(plan => `
+                <div class="bg-graphite-800 border border-graphite-700 rounded-3xl p-4 space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="inline-block px-2.5 py-0.5 rounded-lg bg-neon-orange/15 text-neon-orange text-[11px] font-bold">
+                        ${plan.tag}
+                      </span>
+                      <h3 class="text-lg font-extrabold text-white mt-1">${plan.name}</h3>
+                    </div>
+                    <span class="text-xs font-semibold text-gray-400 bg-graphite-900 px-2.5 py-1 rounded-xl border border-graphite-700 shrink-0">
+                      ⏱ ${plan.duration}
+                    </span>
+                  </div>
+
+                  <p class="text-xs text-gray-300 leading-relaxed">${plan.description}</p>
+
+                  <div class="flex flex-wrap gap-1.5">
+                    ${plan.days.map(d => `<span class="text-[11px] px-2.5 py-1 rounded-lg bg-graphite-900 text-gray-300 border border-graphite-700">${d.label} (${d.exercises.length} ćw.)</span>`).join('')}
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button onclick="App.openPlanModal('${plan.id}')" class="min-h-[48px] rounded-2xl bg-graphite-700 text-white font-bold text-xs active:scale-95 transition">
+                      Szczegóły planu
+                    </button>
+                    <button onclick="WorkoutEngine.startWorkout({ title: '${plan.name} – ${plan.days[0].label}', planId: '${plan.id}', exerciseIds: ${JSON.stringify(plan.days[0].exercises).replace(/"/g, '&quot;')}, includeWarmup: true, warmupId: '${plan.warmupId}' })" class="min-h-[48px] rounded-2xl bg-neon-green text-graphite-950 font-black text-xs active:scale-95 transition">
+                      ▶ Rozpocznij trening
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      openPlanModal(planId, dayIndex = 0) {
+        const plan = PLANS_DB.find(p => p.id === planId);
+        if (!plan) return;
+        const selectedDay = plan.days[dayIndex] || plan.days[0];
+        const warmup = WARMUP_ROUTINES.find(w => w.id === plan.warmupId) || WARMUP_ROUTINES[0];
+
+        const modal = document.getElementById('plan-modal');
+        const content = document.getElementById('plan-modal-content');
+
+        content.innerHTML = `
+          <div class="p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold text-neon-orange">${plan.tag} • ${plan.duration}</span>
+                <h2 class="text-xl font-black text-white mt-0.5">${plan.name}</h2>
+              </div>
+              <button onclick="App.closePlanModal()" class="w-10 h-10 rounded-xl bg-graphite-700 text-gray-200 font-bold flex items-center justify-center">✕</button>
+            </div>
+
+            ${plan.days.length > 1 ? `
+              <div class="flex gap-2 overflow-x-auto no-scrollbar">
+                ${plan.days.map((d, idx) => `
+                  <button onclick="App.openPlanModal('${plan.id}', ${idx})" class="shrink-0 px-3.5 py-2.5 rounded-xl text-xs font-bold border ${
+                    dayIndex === idx ? 'bg-neon-green text-graphite-950 border-neon-green' : 'bg-graphite-900 text-gray-300 border-graphite-700'
+                  }">
+                    ${d.label}
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <!-- Phase 1: Warmup -->
+            <div class="bg-graphite-900 border border-graphite-700 rounded-2xl p-3.5 flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-bold uppercase text-neon-orange">1. Rozgrzewka wstępna</span>
+                <p class="text-xs font-bold text-white mt-0.5">${warmup.name} (${warmup.badge})</p>
+              </div>
+              <span class="text-xs text-gray-400">5–7 min</span>
+            </div>
+
+            <!-- Phase 2: Main Exercises -->
+            <div class="space-y-2">
+              <span class="text-[11px] font-bold uppercase text-neon-green">2. Część główna (${selectedDay.label})</span>
+              ${selectedDay.exercises.map((exId, idx) => {
+                const ex = SafetyEngine.getExerciseById(exId);
+                const presc = SafetyEngine.getPersonalizedPrescription(ex);
+                return `
+                  <div class="bg-graphite-900 border border-graphite-700 rounded-2xl p-3 flex items-center justify-between gap-2">
+                    <div>
+                      <p class="text-xs font-extrabold text-white">${idx + 1}. ${ex.name}</p>
+                      <p class="text-[11px] text-gray-400 mt-0.5">${presc.sets} serie × ${presc.reps} • Przerwa ${presc.restSec}s</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-graphite-800 text-xs font-bold text-neon-orange shrink-0">
+                      ${presc.weightKg > 0 ? presc.weightKg + ' kg' : 'Masa ciała'}
+                    </span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Phase 3: Cooldown -->
+            <div class="bg-graphite-900 border border-graphite-700 rounded-2xl p-3.5">
+              <span class="text-[10px] font-bold uppercase text-sky-400">3. Wyciszenie po treningu</span>
+              <p class="text-xs text-gray-300 mt-0.5">4 minuty rozciągania statycznego i oddechu przeponowego.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+              <button onclick="App.closePlanModal(); WorkoutEngine.startWorkout({ title: '${plan.name} – ${selectedDay.label}', planId: '${plan.id}', exerciseIds: ${JSON.stringify(selectedDay.exercises).replace(/"/g, '&quot;')}, includeWarmup: false });" class="min-h-[50px] rounded-2xl bg-graphite-700 text-white font-bold text-xs active:scale-95 transition">
+                Start bez rozgrzewki
+              </button>
+              <button onclick="App.closePlanModal(); WorkoutEngine.startWorkout({ title: '${plan.name} – ${selectedDay.label}', planId: '${plan.id}', exerciseIds: ${JSON.stringify(selectedDay.exercises).replace(/"/g, '&quot;')}, includeWarmup: true, warmupId: '${plan.warmupId}' });" class="min-h-[50px] rounded-2xl bg-neon-green text-graphite-950 font-black text-xs active:scale-95 transition">
+                ▶ Start z rozgrzewką
+              </button>
+            </div>
+          </div>
+        `;
+
+        modal.classList.remove('hidden');
+      },
+
+      closePlanModal() {
+        document.getElementById('plan-modal').classList.add('hidden');
+      },
+
+      // -------------------- VIEW 4: WARMUP SECTION --------------------
+      renderWarmupView() {
+        return `
+          <div class="space-y-4">
+            <div>
+              <h2 class="text-xl font-black text-white">Rozgrzewka dynamiczna</h2>
+              <p class="text-xs text-gray-400 mt-0.5">5–10 minut przygotowania stawów, podniesienia tętna i aktywacji mięśni bez zmęczenia.</p>
+            </div>
+
+            <!-- 5 Ready Routines -->
+            <div class="space-y-2.5">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-neon-orange">Wybierz program rozgrzewkowy</h3>
+              ${WARMUP_ROUTINES.map(r => `
+                <div class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4 flex items-center justify-between gap-3">
+                  <div class="space-y-1">
+                    <span class="text-[11px] font-bold text-neon-orange">${r.badge}</span>
+                    <h4 class="text-base font-extrabold text-white">${r.name}</h4>
+                    <p class="text-xs text-gray-400 leading-snug">${r.desc}</p>
+                  </div>
+                  <button onclick="WarmupEngine.startRoutine('${r.id}')" class="min-h-[48px] px-4 rounded-2xl bg-neon-orange text-graphite-950 font-black text-xs shrink-0 active:scale-95 transition">
+                    ▶ Start
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- All 10 Warmup Elements Reference -->
+            <div class="space-y-2.5 pt-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-400">Elementy rozgrzewki w bazie (${WARMUP_ITEMS.length})</h3>
+              <div class="space-y-2">
+                ${WARMUP_ITEMS.map((item, idx) => `
+                  <div class="bg-graphite-800/70 border border-graphite-700/70 rounded-2xl p-3.5 space-y-1">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-extrabold text-white">${idx + 1}. ${item.name}</span>
+                      <span class="text-[11px] font-bold text-neon-green">${item.durationSec} sek.</span>
+                    </div>
+                    <p class="text-xs text-gray-400">${item.desc}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      // -------------------- VIEW 5: PROGRESS & ANALYTICS --------------------
+      renderProgressView() {
+        const stats = AnalyticsEngine.getStats();
+        const maxMuscleSets = Math.max(...Object.values(stats.muscleSets), 1);
+        const recordEntries = Object.entries(State.records).filter(([, r]) => r.maxWeight > 0 || r.maxReps > 0);
+
+        return `
+          <div class="space-y-4">
+            <div>
+              <h2 class="text-xl font-black text-white">Postępy i statystyki</h2>
+              <p class="text-xs text-gray-400 mt-0.5">Wszystkie dane zapisywane są lokalnie offline w pamięci telefonu.</p>
+            </div>
+
+            <!-- Top Totals -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4">
+                <span class="text-xs text-gray-400">Wykonane treningi</span>
+                <p class="text-2xl font-black text-white mt-1">${stats.totalWorkouts}</p>
+              </div>
+              <div class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4">
+                <span class="text-xs text-gray-400">Łączny tonaż</span>
+                <p class="text-2xl font-black text-neon-orange mt-1">${stats.totalVolume} kg</p>
+              </div>
+              <div class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4">
+                <span class="text-xs text-gray-400">Łączne serie</span>
+                <p class="text-2xl font-black text-neon-green mt-1">${stats.totalSets}</p>
+              </div>
+              <div class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4">
+                <span class="text-xs text-gray-400">Łączne powtórzenia</span>
+                <p class="text-2xl font-black text-white mt-1">${stats.totalReps}</p>
+              </div>
+            </div>
+
+            <!-- Activity Calendar (Last 14 Days) -->
+            <section class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-300">Kalendarz aktywności (14 dni)</h3>
+                <span class="text-[11px] text-neon-green font-bold">Zielony = trening</span>
+              </div>
+              ${AnalyticsEngine.renderActivityCalendar()}
+            </section>
+
+            <!-- Progress Chart -->
+            ${AnalyticsEngine.renderProgressChartSVG()}
+
+            <!-- Muscle Group Breakdown -->
+            <section class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4 space-y-3">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-300">Serie na grupę mięśniową</h3>
+              <div class="space-y-2.5">
+                ${Object.entries(EXERCISE_CATEGORIES).map(([catKey, catInfo]) => {
+                  const count = stats.muscleSets[catKey] || 0;
+                  const pct = Math.round((count / maxMuscleSets) * 100);
+                  return `
+                    <div class="space-y-1">
+                      <div class="flex justify-between text-xs">
+                        <span class="font-bold text-gray-200">${catInfo.label}</span>
+                        <span class="text-gray-400">${count} serii</span>
+                      </div>
+                      <div class="w-full h-2 bg-graphite-900 rounded-full overflow-hidden">
+                        <div class="h-full bg-neon-green rounded-full" style="width: ${pct}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+
+            <!-- Personal Records -->
+            <section class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4 space-y-2.5">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-neon-orange">🏆 Rekordy siłowe</h3>
+              ${recordEntries.length === 0 ? `
+                <p class="text-xs text-gray-400">Ukończ pierwszy trening, aby zapisać swoje rekordy ciężaru i powtórzeń.</p>
+              ` : `
+                <div class="divide-y divide-graphite-700/70">
+                  ${recordEntries.map(([exId, rec]) => {
+                    const ex = SafetyEngine.getExerciseById(exId);
+                    if (!ex) return '';
+                    return `
+                      <div class="py-2 flex items-center justify-between text-xs">
+                        <span class="text-gray-200 font-semibold">${ex.name}</span>
+                        <span class="font-extrabold text-neon-green">${rec.maxWeight > 0 ? rec.maxWeight + ' kg' : rec.maxReps + ' powt.'}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </section>
+
+            <!-- Workout History -->
+            <section class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4 space-y-3">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-300">Historia treningów</h3>
+              ${State.history.length === 0 ? `
+                <p class="text-xs text-gray-400">Brak zapisanych sesji. Rozpocznij trening z zakładki „Plany”.</p>
+              ` : `
+                <div class="space-y-2.5">
+                  ${State.history.map(item => {
+                    const d = new Date(item.date);
+                    const dateStr = d.toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                    return `
+                      <div class="bg-graphite-900 border border-graphite-700/80 rounded-xl p-3 flex items-center justify-between gap-2">
+                        <div>
+                          <p class="text-xs font-extrabold text-white">${item.title}</p>
+                          <p class="text-[11px] text-gray-400 mt-0.5">${dateStr} • ${Math.round(item.durationSec / 60)} min • ${item.totalSets} serii</p>
+                        </div>
+                        <span class="text-xs font-bold text-neon-orange shrink-0">${item.totalVolumeKg} kg</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </section>
+          </div>
+        `;
+      },
+
+      // -------------------- VIEW 6: PROFILE & PERSONALIZATION --------------------
+      renderProfileView() {
+        const p = State.profile;
+        return `
+          <div class="space-y-4">
+            <div>
+              <h2 class="text-xl font-black text-white">Profil i personalizacja</h2>
+              <p class="text-xs text-gray-400 mt-0.5">Dostosuj planowanie obciążeń, sprzęt oraz ograniczenia ruchowe.</p>
+            </div>
+
+            <!-- 1. Advancement Level -->
+            <section class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4 space-y-2.5">
+              <h3 class="text-xs font-extrabold uppercase text-gray-300">Poziom zaawansowania</h3>
+              <div class="grid grid-cols-3 gap-2">
+                ${Object.entries(LEVEL_META).map(([key, meta]) => `
+                  <button onclick="State.profile.level = '${key}'; State.saveProfile(); App.render(); showToast('Zapisano poziom: ${meta.label}', 'success');" class="min-h-[48px] px-2 py-2 rounded-xl text-xs font-extrabold border transition ${
+                    p.level === key ? 'bg-neon-green text-graphite-950 border-neon-green' : 'bg-graphite-900 text-gray-300 border-graphite-700'
+                  }">
+                    ${meta.label}
+                  </button>
+                `).join('')}
+              </div>
+              <p class="text-[11px] text-gray-400">${LEVEL_META[p.level].desc}</p>
+            </section>
+
+            <!-- 2. Training Goal -->
+            <section class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4 space-y-2.5">
+              <h3 class="text-xs font-extrabold uppercase text-gray-300">Cel treningowy</h3>
+              <div class="grid grid-cols-2 gap-2">
+                ${Object.entries(GOAL_META).map(([key, meta]) => `
+                  <button onclick="State.profile.goal = '${key}'; State.saveProfile(); App.render();" class="min-h-[48px] p-2.5 rounded-xl text-left border transition ${
+                    p.goal === key ? 'bg-neon-orange/20 border-neon-orange text-white' : 'bg-graphite-900 border-graphite-700 text-gray-300'
+                  }">
+                    <span class="text-xs font-extrabold block">${meta.label}</span>
+                    <span class="text-[10px] text-gray-400">Przerwa ~${meta.restSec}s</span>
+                  </button>
+                `).join('')}
+              </div>
+            </section>
+
+            <!-- 3. Days & Session Duration -->
+            <section class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4 space-y-3">
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <span class="font-bold text-gray-300">Liczba dni treningowych w tygodniu</span>
+                  <span class="font-black text-neon-green">${p.daysPerWeek} dni</span>
+                </div>
+                <div class="grid grid-cols-5 gap-2">
+                  ${[2, 3, 4, 5, 6].map(d => `
+                    <button onclick="State.profile.daysPerWeek = ${d}; State.saveProfile(); App.render();" class="min-h-[44px] rounded-xl font-extrabold text-xs border ${
+                      p.daysPerWeek === d ? 'bg-neon-green text-graphite-950 border-neon-green' : 'bg-graphite-900 text-gray-300 border-graphite-700'
+                    }">${d}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <span class="font-bold text-gray-300">Preferowany czas treningu</span>
+                  <span class="font-black text-neon-orange">${p.sessionDuration} min</span>
+                </div>
+                <div class="grid grid-cols-4 gap-2">
+                  ${[15, 30, 40, 55].map(t => `
+                    <button onclick="State.profile.sessionDuration = ${t}; State.saveProfile(); App.render();" class="min-h-[44px] rounded-xl font-extrabold text-xs border ${
+                      p.sessionDuration === t ? 'bg-neon-orange text-graphite-950 border-neon-orange' : 'bg-graphite-900 text-gray-300 border-graphite-700'
+                    }">${t} min</button>
+                  `).join('')}
+                </div>
+              </div>
+            </section>
+
+            <!-- 4. Available Equipment -->
+            <section class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4 space-y-2.5">
+              <h3 class="text-xs font-extrabold uppercase text-gray-300">Dostępny sprzęt</h3>
+              <label class="flex items-center justify-between p-3 rounded-xl bg-graphite-900 border border-graphite-700 cursor-pointer">
+                <span class="text-xs font-bold text-white">Hantle regulowane (do 20 kg)</span>
+                <input type="checkbox" ${p.equipment.dumbbells ? 'checked' : ''} onchange="State.profile.equipment.dumbbells = this.checked; State.saveProfile(); App.render();" class="w-5 h-5 accent-neon-green"/>
+              </label>
+              <label class="flex items-center justify-between p-3 rounded-xl bg-graphite-900 border border-graphite-700 cursor-pointer">
+                <span class="text-xs font-bold text-white">Kettlebell 10 kg</span>
+                <input type="checkbox" ${p.equipment.kettlebell ? 'checked' : ''} onchange="State.profile.equipment.kettlebell = this.checked; State.saveProfile(); App.render();" class="w-5 h-5 accent-neon-green"/>
+              </label>
+              <label class="flex items-center justify-between p-3 rounded-xl bg-graphite-900 border border-graphite-700 cursor-pointer">
+                <span class="text-xs font-bold text-white">Masa własnego ciała</span>
+                <input type="checkbox" ${p.equipment.bodyweight ? 'checked' : ''} onchange="State.profile.equipment.bodyweight = this.checked; State.saveProfile(); App.render();" class="w-5 h-5 accent-neon-green"/>
+              </label>
+            </section>
+
+            <!-- 5. Sets & Reps Customizer + Gradual Return -->
+            <section class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4 space-y-3">
+              <h3 class="text-xs font-extrabold uppercase text-gray-300">Modyfikator objętości i powrót po przerwie</h3>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-graphite-900 rounded-xl p-3 border border-graphite-700 text-center space-y-1.5">
+                  <span class="text-[11px] text-gray-400 block">Modyfikator serii</span>
+                  <div class="flex items-center justify-between">
+                    <button onclick="State.profile.setsModifier = Math.max(-1, State.profile.setsModifier - 1); State.saveProfile(); App.render();" class="w-9 h-9 rounded-lg bg-graphite-700 font-bold">-</button>
+                    <span class="text-sm font-black text-white">${p.setsModifier >= 0 ? '+' + p.setsModifier : p.setsModifier}</span>
+                    <button onclick="State.profile.setsModifier = Math.min(2, State.profile.setsModifier + 1); State.saveProfile(); App.render();" class="w-9 h-9 rounded-lg bg-graphite-700 font-bold">+</button>
+                  </div>
+                </div>
+                <div class="bg-graphite-900 rounded-xl p-3 border border-graphite-700 text-center space-y-1.5">
+                  <span class="text-[11px] text-gray-400 block">Modyfikator powt.</span>
+                  <div class="flex items-center justify-between">
+                    <button onclick="State.profile.repsModifier = Math.max(-4, State.profile.repsModifier - 1); State.saveProfile(); App.render();" class="w-9 h-9 rounded-lg bg-graphite-700 font-bold">-</button>
+                    <span class="text-sm font-black text-white">${p.repsModifier >= 0 ? '+' + p.repsModifier : p.repsModifier}</span>
+                    <button onclick="State.profile.repsModifier = Math.min(6, State.profile.repsModifier + 1); State.saveProfile(); App.render();" class="w-9 h-9 rounded-lg bg-graphite-700 font-bold">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <label class="flex items-center justify-between p-3 rounded-xl bg-graphite-900 border border-graphite-700 cursor-pointer">
+                <div>
+                  <span class="text-xs font-bold text-white block">Stopniowy powrót po przerwie</span>
+                  <span class="text-[11px] text-gray-400">Zmniejsza ciężar i objętość o 20%</span>
+                </div>
+                <input type="checkbox" ${p.returnAfterBreak ? 'checked' : ''} onchange="State.profile.returnAfterBreak = this.checked; State.saveProfile(); App.render();" class="w-5 h-5 accent-neon-orange"/>
+              </label>
+            </section>
+
+            <!-- 6. Injuries & Movement Limitations -->
+            <section class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4 space-y-2.5">
+              <h3 class="text-xs font-extrabold uppercase text-neon-orange">Ograniczenia ruchowe i wrażliwe stawy</h3>
+              <p class="text-[11px] text-gray-400">Zaznacz obszary wymagające ostrożności. Aplikacja będzie ostrzegać przy odpowiednich ćwiczeniach.</p>
+              <div class="space-y-2">
+                ${Object.entries(INJURY_LABELS).map(([code, info]) => {
+                  const checked = p.injuries.includes(code);
+                  return `
+                    <label class="flex items-center justify-between p-3 rounded-xl bg-graphite-900 border ${checked ? 'border-neon-orange/60' : 'border-graphite-700'} cursor-pointer">
+                      <span class="text-xs font-semibold text-gray-200">${info.name}</span>
+                      <input type="checkbox" ${checked ? 'checked' : ''} onchange="App.toggleInjury('${code}')" class="w-5 h-5 accent-neon-orange"/>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+
+            <!-- 7. Offline PWA & Data Backup -->
+            <section class="bg-graphite-800 border border-graphite-700 rounded-2xl p-4 space-y-3">
+              <h3 class="text-xs font-extrabold uppercase text-gray-300">PWA Offline i kopia zapasowa</h3>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="PWAEngine.promptInstall()" class="min-h-[48px] rounded-xl bg-neon-green text-graphite-950 font-extrabold text-xs active:scale-95 transition">
+                  📲 Zainstaluj na Android
+                </button>
+                <button onclick="PWAEngine.exportPWABundle()" class="min-h-[48px] rounded-xl bg-graphite-700 text-white font-bold text-xs active:scale-95 transition">
+                  📦 Pobierz manifest + sw.js
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="PWAEngine.exportBackupJSON()" class="min-h-[46px] rounded-xl bg-graphite-900 border border-graphite-700 text-gray-200 font-semibold text-xs active:scale-95 transition">
+                  💾 Eksportuj postępy (JSON)
+                </button>
+                <button onclick="App.resetAllData()" class="min-h-[46px] rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 font-semibold text-xs active:scale-95 transition">
+                  🗑️ Wyczyść dane
+                </button>
+              </div>
+            </section>
+          </div>
+        `;
+      },
+
+      toggleInjury(code) {
+        const idx = State.profile.injuries.indexOf(code);
+        if (idx >= 0) State.profile.injuries.splice(idx, 1);
+        else State.profile.injuries.push(code);
+        State.saveProfile();
+        this.render();
+      },
+
+      resetAllData() {
+        showConfirm('Wyczyścić wszystkie dane?', 'Spowoduje to usunięcie historii treningów, rekordów oraz reset profilu.', () => {
+          localStorage.removeItem(STORAGE_KEYS.PROFILE);
+          localStorage.removeItem(STORAGE_KEYS.HISTORY);
+          localStorage.removeItem(STORAGE_KEYS.RECORDS);
+          State.init();
+          this.render();
+          showToast('Dane aplikacji zostały zresetowane.', 'info');
+        });
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      App.init();
+    });
+  </script>
+</body>
+</html>
+```
